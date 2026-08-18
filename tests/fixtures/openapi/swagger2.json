@@ -1,0 +1,20 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Smoke Swagger API", "version": "1.0.0" },
+  "basePath": "/api",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": { "200": { "description": "healthy" } }
+      }
+    }
+  },
+  "definitions": {
+    "Health": {
+      "type": "object",
+      "properties": { "status": { "type": "string" } }
+    }
+  }
+}
+

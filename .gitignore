@@ -1,0 +1,4 @@
+.agent-work/
+.devkit/
+.claude/agent-memory-local/
+*.tmp

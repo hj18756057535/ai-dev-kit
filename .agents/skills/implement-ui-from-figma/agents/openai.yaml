@@ -1,0 +1,5 @@
+interface:
+  display_name: "Figma UI 实现"
+  short_description: "基于 Figma 设计证据实现并验证现代前端用户界面"
+  default_prompt: "使用 $implement-ui-from-figma 把已批准的 Figma 设计实现为可验收的前端界面。"
+

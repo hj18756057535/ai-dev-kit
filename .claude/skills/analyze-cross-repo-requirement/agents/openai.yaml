@@ -1,0 +1,4 @@
+interface:
+  display_name: "跨仓库需求分析"
+  short_description: "将外部需求转为跨仓库、可追溯、可测试的交付规格"
+  default_prompt: "使用 $analyze-cross-repo-requirement 分析当前需求，完成跨仓库规格后停止等待审批。"
