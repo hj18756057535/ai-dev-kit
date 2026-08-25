@@ -13,6 +13,50 @@ try {
         New-Item -ItemType Directory -Path (Join-Path $testWorkspace "$repository/.git") -Force | Out-Null
     }
 
+    $backendSkillPath = Join-Path $testWorkspace 'backend/.agents/skills/backend-domain'
+    New-Item -ItemType Directory -Path $backendSkillPath -Force | Out-Null
+    Write-DevKitText -Path (Join-Path $backendSkillPath 'SKILL.md') -Content @"
+---
+name: backend-domain
+description: 用于验证后端子仓库 Skill 会以链接汇聚到工作区根目录。
+---
+
+# 后端领域 Skill
+
+只在后端仓库范围内使用。
+"@
+    $frontendClaudeSkillPath = Join-Path $testWorkspace 'frontend/.claude/skills/frontend-legacy-ui'
+    New-Item -ItemType Directory -Path $frontendClaudeSkillPath -Force | Out-Null
+    Write-DevKitText -Path (Join-Path $frontendClaudeSkillPath 'SKILL.md') -Content @"
+---
+name: frontend-legacy-ui
+description: 用于验证 Claude 专属子仓库 Skill 的根目录发现链接。
+---
+
+# 前端 Claude Skill
+
+只在前端仓库范围内使用。
+"@
+    $backendCodexAgents = Join-Path $testWorkspace 'backend/.codex/agents'
+    New-Item -ItemType Directory -Path $backendCodexAgents -Force | Out-Null
+    Write-DevKitText -Path (Join-Path $backendCodexAgents 'backend-domain.toml') -Content @"
+name = "backend_domain"
+description = "验证后端子仓库 Codex Agent 的工作区汇聚。"
+developer_instructions = """
+只读分析后端领域边界并返回证据。
+"""
+"@
+    $frontendClaudeAgents = Join-Path $testWorkspace 'frontend/.claude/agents'
+    New-Item -ItemType Directory -Path $frontendClaudeAgents -Force | Out-Null
+    Write-DevKitText -Path (Join-Path $frontendClaudeAgents 'frontend-ui.md') -Content @"
+---
+name: frontend-ui
+description: 验证前端子仓库 Claude Agent 的工作区汇聚。
+---
+
+只读分析前端 UI 边界并返回证据。
+"@
+
     & (Join-Path $devKitRoot 'scripts/New-DevWorkspace.ps1') -WorkspacePath $testWorkspace
 
     Copy-Item -LiteralPath (Join-Path $testWorkspace 'AGENTS.local.example.md') -Destination (Join-Path $testWorkspace 'AGENTS.local.md')
@@ -97,6 +141,7 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         'manage-frontend-i18n',
         'optimize-data-access',
         'review-and-verify-change',
+        'backend-domain',
         'customer-a-delivery',
         'workspace-local'
     )
@@ -114,6 +159,27 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         if ((Get-FileHash -LiteralPath $canonicalSkill).Hash -ne (Get-FileHash -LiteralPath $claudeSkill).Hash) {
             throw "Smoke Claude skill does not match canonical content: $skillName"
         }
+    }
+    foreach ($coreSkillName in $expectedSkills | Where-Object { $_ -notin @('backend-domain', 'customer-a-delivery', 'workspace-local') }) {
+        $coreSkillDirectory = Get-Item -LiteralPath (Join-Path $testWorkspace ".agents/skills/$coreSkillName") -Force
+        if (($coreSkillDirectory.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0) {
+            throw "Core Skill was copied instead of linked: $coreSkillName"
+        }
+    }
+    foreach ($resourcePath in @(
+        '.claude/skills/frontend-legacy-ui/SKILL.md',
+        '.codex/agents/backend-domain.toml',
+        '.claude/agents/frontend-ui.md'
+    )) {
+        if (-not (Test-Path -LiteralPath (Join-Path $testWorkspace $resourcePath) -PathType Leaf)) {
+            throw "Repository AI resource is not discoverable from workspace root: $resourcePath"
+        }
+    }
+    $adapterManifest = Get-Content -LiteralPath (Join-Path $testWorkspace '.devkit/adapter-manifest.json') -Raw | ConvertFrom-Json
+    if ([int]$adapterManifest.schemaVersion -ne 3 -or
+        @($adapterManifest.managedAdapters | Where-Object { $_.origin -eq 'repository:backend' }).Count -lt 2 -or
+        @($adapterManifest.managedAdapters | Where-Object { $_.origin -eq 'repository:frontend' }).Count -lt 2) {
+        throw 'Adapter manifest does not record linked backend and frontend AI resources.'
     }
 
     $nodeCommand = Get-Command 'node' -ErrorAction SilentlyContinue
@@ -155,7 +221,7 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
 
     $newTask = Join-Path $testWorkspace '.agent-work/NEW-001'
     $newTaskManifest = Get-Content -LiteralPath (Join-Path $newTask 'task.json') -Raw | ConvertFrom-Json
-    if ([string]$newTaskManifest.deliveryFramework.version -ne '0.3.0' -or
+    if ([string]$newTaskManifest.deliveryFramework.version -ne '0.4.0' -or
         [string]$newTaskManifest.deliveryFramework.profile.name -ne 'base' -or
         [string]$newTaskManifest.deliveryFramework.extensions[0].name -ne 'customer-a') {
         throw 'Task manifest does not record the locked framework, Profile, and Extension versions.'

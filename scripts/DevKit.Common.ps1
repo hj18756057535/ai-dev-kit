@@ -131,6 +131,58 @@ function New-DevKitDirectoryLink {
     }
 }
 
+function New-DevKitFileAdapter {
+    param(
+        [Parameter(Mandatory)][string]$LinkPath,
+        [Parameter(Mandatory)][string]$TargetPath,
+        [switch]$RequireSymbolicLink
+    )
+
+    $resolvedTarget = [System.IO.Path]::GetFullPath($TargetPath)
+    if (-not (Test-Path -LiteralPath $resolvedTarget -PathType Leaf)) {
+        throw "File-adapter target does not exist: $resolvedTarget"
+    }
+    if (Test-Path -LiteralPath $LinkPath) {
+        throw "File-adapter path already exists: $LinkPath"
+    }
+
+    $linkParent = Split-Path -Parent $LinkPath
+    if (-not (Test-Path -LiteralPath $linkParent)) {
+        New-Item -ItemType Directory -Path $linkParent -Force | Out-Null
+    }
+    $relativeTarget = [System.IO.Path]::GetRelativePath($linkParent, $resolvedTarget)
+
+    try {
+        $item = New-Item -ItemType SymbolicLink -Path $LinkPath -Target $relativeTarget -ErrorAction Stop
+        return [pscustomobject][ordered]@{ Item = $item; AdapterType = 'SymbolicLink' }
+    }
+    catch {
+        if ($RequireSymbolicLink) {
+            throw "Unable to create symbolic link '$LinkPath'. Enable Windows Developer Mode or run with symlink privileges. $($_.Exception.Message)"
+        }
+    }
+
+    $targetRoot = [System.IO.Path]::GetPathRoot($resolvedTarget)
+    $linkRoot = [System.IO.Path]::GetPathRoot([System.IO.Path]::GetFullPath($LinkPath))
+    if ($targetRoot.Equals($linkRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        try {
+            $item = New-Item -ItemType HardLink -Path $LinkPath -Target $resolvedTarget -ErrorAction Stop
+            Write-Warning "Symbolic-link creation is unavailable; using a hard link for $LinkPath."
+            return [pscustomobject][ordered]@{ Item = $item; AdapterType = 'HardLink' }
+        }
+        catch {
+            # Fall through to the managed-copy compatibility path below.
+        }
+    }
+
+    Copy-Item -LiteralPath $resolvedTarget -Destination $LinkPath -Force
+    Write-Warning "Symbolic-link and hard-link creation are unavailable; using a managed adapter copy for $LinkPath. Enable Windows Developer Mode and re-sync with -RequireSymbolicLinks for a zero-copy workspace."
+    return [pscustomobject][ordered]@{
+        Item = Get-Item -LiteralPath $LinkPath -Force
+        AdapterType = 'ManagedCopy'
+    }
+}
+
 function Get-DevKitConfig {
     param([Parameter(Mandatory)][string]$WorkspacePath)
 

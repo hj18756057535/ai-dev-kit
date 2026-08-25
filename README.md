@@ -40,25 +40,38 @@
 
 ## 推荐工作区
 
+`ai-dev-kit` 不再放进业务工作区，也不把整套 Core 资源复制到每个项目。框架源码和版本化发布目录独立保存，业务工作区只保留标准发现入口、链接、配置和任务证据：
+
 ```text
-project-workspace/
-├── requirements/              # 产品需求 Git
-├── backend/                   # 后端 Git
-├── frontend/                  # 前端 Git
-├── ai-dev-kit/                # 本仓库
-├── .agents/                   # Codex Skills（安装脚本同步）
-├── .codex/                    # Codex 专职 Agent
-├── .claude/                   # Claude Code Skills / Agents
-├── .devkit/devkit.config.json # 仓库路径和质量门配置
-└── .agent-work/               # 任务过程与验收证据，不属于业务仓库
+D:/ai-develop/
+├── ai-dev-kit/                         # 框架源码 Git；只在开发 Dev Kit 时修改
+└── ai-dev-kit-releases/
+    └── 0.4.0/                          # 业务项目锁定的发布版 checkout
+
+D:/projects/project-workspace/
+├── AGENTS.md                           # Codex/跨工具薄入口
+├── CLAUDE.md                           # 导入 AGENTS.md，只放 Claude 补充
+├── .agents/skills/                     # Core、Pack、子仓库 Skill 的目录链接
+├── .codex/agents/                      # Core、子仓库 Codex Agent 的文件适配器
+├── .claude/skills/                     # 指向同一 Skill 正文的链接
+├── .claude/agents/                     # Core、子仓库 Claude Agent 的文件适配器
+├── .devkit/devkit.config.json          # 仓库路径、AI 资源汇聚和质量门
+├── .devkit/devkit.lock.json            # 锁定 Core/Profile/Extension 版本与哈希
+├── .agent-work/                        # 跨仓任务过程和验收证据
+├── requirements/                       # 产品需求 Git
+├── backend/                            # 后端 Git，保留自己的 AI 规则与资源
+└── frontend/                           # 前端 Git，保留自己的 AI 规则与资源
 ```
+
+工作区根目录是 Codex 或 Claude Code 的统一启动目录。同步脚本把启用子仓库的 `.agents/skills`、`.codex/agents`、`.claude/skills` 和 `.claude/agents` 汇聚到根发现目录；来源文件仍留在子仓库，正文只维护一份。
 
 ## 快速开始
 
-在 `project-workspace` 的父目录中准备好本仓库，然后执行：
+准备一个已发布 Tag 的独立 checkout，并把它放在业务工作区之外。下面以本机发布目录为例：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/New-DevWorkspace.ps1 `
+$devKitPath = 'D:/ai-develop/ai-dev-kit-releases/0.4.0'
+pwsh "$devKitPath/scripts/New-DevWorkspace.ps1" `
   -WorkspacePath . `
   -RequirementsPath requirements `
   -BackendPath backend `
@@ -76,7 +89,7 @@ Copy-Item -LiteralPath AGENTS.local.example.md -Destination AGENTS.local.md
 检查工作区：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Test-DevWorkspace.ps1 -WorkspacePath .
+pwsh "$devKitPath/scripts/Test-DevWorkspace.ps1" -WorkspacePath .
 ```
 
 初始化会锁定当前框架和 `base` Profile，并生成：
@@ -89,7 +102,7 @@ pwsh ./ai-dev-kit/scripts/Test-DevWorkspace.ps1 -WorkspacePath .
 创建新项目任务：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Start-DevTask.ps1 `
+pwsh "$devKitPath/scripts/Start-DevTask.ps1" `
   -WorkspacePath . `
   -TaskId PROJ-001 `
   -Title "供应商管理一期" `
@@ -100,7 +113,7 @@ pwsh ./ai-dev-kit/scripts/Start-DevTask.ps1 `
 在单独拉取的老项目副本工作区中创建转化任务：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Start-DevTask.ps1 `
+pwsh "$devKitPath/scripts/Start-DevTask.ps1" `
   -WorkspacePath . `
   -TaskId REFACTOR-001 `
   -Title "订单结算模块知识提炼与新框架转化" `
@@ -121,7 +134,7 @@ pwsh ./ai-dev-kit/scripts/Start-DevTask.ps1 `
 两种任务都会自动生成中文 `WORKFLOW.md`。随时查看当前阶段和下一步：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Get-DevTaskStatus.ps1 `
+pwsh "$devKitPath/scripts/Get-DevTaskStatus.ps1" `
   -WorkspacePath . `
   -TaskId PROJ-001
 ```
@@ -131,7 +144,7 @@ pwsh ./ai-dev-kit/scripts/Get-DevTaskStatus.ps1 `
 Agent 不能代替人类审批。阅读任务目录中的产物后，由开发者记录审批：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Set-DevTaskApproval.ps1 `
+pwsh "$devKitPath/scripts/Set-DevTaskApproval.ps1" `
   -TaskPath ./.agent-work/PROJ-001 `
   -Gate spec `
   -Status approved `
@@ -141,7 +154,7 @@ pwsh ./ai-dev-kit/scripts/Set-DevTaskApproval.ps1 `
 在 `.devkit/devkit.config.json` 中启用适合项目技术栈的质量门，然后执行：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Invoke-DevQualityGates.ps1 `
+pwsh "$devKitPath/scripts/Invoke-DevQualityGates.ps1" `
   -WorkspacePath . `
   -TaskId PROJ-001
 ```
@@ -149,7 +162,7 @@ pwsh ./ai-dev-kit/scripts/Invoke-DevQualityGates.ps1 `
 验证某个阶段是否可以继续：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Test-DevTask.ps1 `
+pwsh "$devKitPath/scripts/Test-DevTask.ps1" `
   -TaskPath ./.agent-work/PROJ-001 `
   -ReadyFor implementation
 ```

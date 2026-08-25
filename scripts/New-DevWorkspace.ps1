@@ -54,6 +54,7 @@ foreach ($file in $files) {
 
 Write-Host "工作区初始化完成：$workspace"
 Write-Host '下一步：'
-Write-Host '  1. 编辑 .devkit/devkit.config.json，确认框架版本、产品 Profile、客户 Extension、仓库路径和质量门。'
+Write-Host '  1. 编辑 .devkit/devkit.config.json，确认发布版路径、框架版本、Profile/Extension、仓库路径、aiResources 和质量门。'
 Write-Host '  2. 复制 AGENTS.local.example.md 为 AGENTS.local.md，填写本机 JDK、Maven、Python 和共享规则路径。'
-Write-Host '  3. 运行 Test-DevWorkspace.ps1 检查工作区。'
+Write-Host '  3. 从工作区根启动 AI；根发现目录已经链接 Core 与启用子仓库的 Skill/Agent。'
+Write-Host '  4. 运行 Test-DevWorkspace.ps1 检查工作区。'

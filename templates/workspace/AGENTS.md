@@ -7,6 +7,8 @@
 ## 规则加载顺序
 
 - 开始任务前读取工作区 `AGENTS.md`、可选的 `AGENTS.local.md`，以及本地文件引用的共享规则和项目登记表。
+- 工作区 `.agents/skills`、`.codex/agents` 是工具发现入口，只保存中央发布版、Profile/Extension 和启用子仓库资源的链接或受管薄适配器；不得在这里修改规范正文。
+- 后端、前端子仓库继续拥有自己的 `.agents/skills`、`.codex/agents`、`.claude/skills` 和 `.claude/agents`；同步后根会话可以发现它们，但使用前仍要读取来源仓库规则并确认适用范围。
 - 读取 `.devkit/active-context.md`，确认当前锁定的框架版本、产品 Profile 和客户/项目 Extensions；它们不能覆盖核心审批与安全门禁。
 - 进入任一业务仓库前，继续读取该仓库自己的 `AGENTS.md`、`AGENTS.local.md` 或 `CLAUDE.md`。
 - 项目规则负责模块边界、技术栈和构建命令；本地规则负责当前机器路径和个人偏好。两者都不能绕过本文件的审批、安全和验证门禁。

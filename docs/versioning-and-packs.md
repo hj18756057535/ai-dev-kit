@@ -5,7 +5,7 @@
 AI Dev Kit 是独立的中央框架仓库。业务产品和客户交付不在 Dev Kit 中建立长期分支，而是在各自工作区锁定一个框架版本，并组合一个产品 Profile 和零个或多个客户/项目 Extensions。
 
 ```text
-AI Dev Kit Core 0.3.0
+AI Dev Kit Core 0.4.0
         +
 CMS Standard Profile 2.3.0
         +
@@ -36,14 +36,19 @@ cms-standard-dev-pack/
         └── agents/openai.yaml
 ```
 
-Pack 可以是独立 Git 仓库，也可以先放在产品工作区中试验。`skills` 下的 Skill 会以目录链接安装到工作区 `.agents/skills`，再由 Claude 适配链接到同一规范源，因此正文只维护一份。
+Pack 可以是独立 Git 仓库，也可以先放在产品工作区中试验。`skills` 下的 Skill 会以目录链接安装到工作区 `.agents/skills`，再由 Claude 适配链接到同一规范源，因此正文只维护一份。后端、前端子仓库自己的 AI 资源采用相同汇聚方式，但仍由相应业务仓库版本化。
 
 ## 创建 Pack
 
+以下命令假设已经选择当前锁定的发布目录：
+
+```powershell
+$devKitPath = 'D:/ai-develop/ai-dev-kit-releases/0.4.0'
+```
 创建标准产品 Profile：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/New-DevKitPack.ps1 `
+pwsh "$devKitPath/scripts/New-DevKitPack.ps1" `
   -PackPath ../cms-standard-dev-pack `
   -Kind profile `
   -Name cms-standard `
@@ -53,7 +58,7 @@ pwsh ./ai-dev-kit/scripts/New-DevKitPack.ps1 `
 创建客户 Extension：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/New-DevKitPack.ps1 `
+pwsh "$devKitPath/scripts/New-DevKitPack.ps1" `
   -PackPath ../customer-a-dev-pack `
   -Kind extension `
   -Name customer-a `
@@ -65,7 +70,7 @@ pwsh ./ai-dev-kit/scripts/New-DevKitPack.ps1 `
 ```json
 {
   "framework": {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "profile": {
       "name": "cms-standard",
       "version": "1.0.0",
@@ -85,15 +90,15 @@ pwsh ./ai-dev-kit/scripts/New-DevKitPack.ps1 `
 然后运行同步和校验：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Sync-DevKitAdapters.ps1 -WorkspacePath .
-pwsh ./ai-dev-kit/scripts/Test-DevWorkspace.ps1 -WorkspacePath .
+pwsh "$devKitPath/scripts/Sync-DevKitAdapters.ps1" -WorkspacePath .
+pwsh "$devKitPath/scripts/Test-DevWorkspace.ps1" -WorkspacePath .
 ```
 
 核心 Skill 名称是保留名称；Profile、Extension 和工作区本地 Skill 之间也不得重名。同步遇到冲突会停止，不会覆盖。
 
 ## Dev Kit 分支与发布
 
-中央框架使用：
+中央框架使用。正式工作区不直接链接这个可变源码目录，而是链接相应 Tag 的独立发布 checkout：
 
 ```text
 main                         稳定、随时可发布
@@ -107,7 +112,7 @@ v1.2.0                       正式版本 Tag
 
 正式发布前更新 `devkit.manifest.json` 的版本并打 Tag。工作区升级时：
 
-1. 把 `devKitPath` 指向目标版本 checkout，或在中央仓库切换到目标 Tag。
+1. 从目标 Tag 准备独立的只读 checkout，并把 `devKitPath` 指向它；不要切换正在开发的中央源码工作树来影响所有项目。
 2. 显式修改 `framework.version`。
 3. 运行同步，审阅新的 `devkit.lock.json` 和 `active-context.md`。
 4. 运行工作区校验和一个真实任务试验后再推广。
@@ -115,7 +120,7 @@ v1.2.0                       正式版本 Tag
 同一版本内容哈希发生变化时，同步默认拒绝。这通常说明有人修改了发布内容但没有升级版本。在 feature 分支本地开发时，审阅后可以显式使用：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Sync-DevKitAdapters.ps1 `
+pwsh "$devKitPath/scripts/Sync-DevKitAdapters.ps1" `
   -WorkspacePath . `
   -AcceptSourceChanges
 ```

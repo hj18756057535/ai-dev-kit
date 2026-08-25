@@ -30,6 +30,25 @@ AI Dev Kit 分成四层：
 
 Core、Profile 和 Extension 分别拥有独立版本。产品与客户差异不通过 Dev Kit 长期分支表达；工作区本地 Skill 使用独立名称，框架同步不会删除或覆盖它。
 
+
+## 安装与发现层
+
+框架采用“源码、发布、工作区”三段式分发，不把中央仓库铺进业务项目：
+
+```text
+ai-dev-kit 源码 Git
+        ↓ Tag / Release
+版本化只读 checkout
+        ↓ 目录链接 / 文件适配器
+工作区标准发现入口
+        ↓
+根会话 + 独立需求/后端/前端 Git
+```
+
+工作区 `.agents/skills` 是跨工具规范发现入口，但不再是 Core 正文副本。Core、Profile/Extension 和子仓库跨工具 Skill 都从各自所有者目录链接进来；Claude 再从 `.claude/skills` 指向同一正文。Codex 和 Claude 的专属 Agent 分别汇聚到 `.codex/agents`、`.claude/agents`。
+
+子仓库仍拥有自己的规则和 AI 资源。根汇聚解决“从多仓工作区启动时工具能否发现”的问题，子仓库 `AGENTS.md` / `CLAUDE.md` 继续决定这些能力在什么模块和技术边界内适用。
+
 ## 控制面
 
 开发者拥有四类不可委托的最终权力：确认需求边界、批准设计和计划、接受风险、完成最终验收与合并。Agent 可以提出建议和准备记录，但不能伪造审批。
@@ -51,7 +70,7 @@ Core、Profile 和 Extension 分别拥有独立版本。产品与客户差异不
 - `implement-ui-from-figma`：把 Figma 结构、变量、组件映射、资源和截图转成可验证前端实现。
 - `manage-frontend-i18n`：管理多语言资源、本地化交互和结构一致性验证。
 
-前四个 Skill 管理交付生命周期，其余 Skill 是可组合工程能力。工具专用配置只是适配层，不重复定义核心方法。Claude Code 的 `.claude/skills/<name>` 直接链接到 `.agents/skills/<name>`；修改规范源会立即被两个工具看到。
+前四个 Skill 管理交付生命周期，其余 Skill 是可组合工程能力。工具专用配置只是适配层，不重复定义核心方法。工作区中的 Core、Pack 和子仓库 Skill 都通过链接进入 `.agents/skills/<name>`；Claude Code 的 `.claude/skills/<name>` 再链接到同一规范源。修改来源仓库正文后，两个工具会读取同一内容。
 
 ## 执行面
 

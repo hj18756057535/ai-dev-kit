@@ -1,19 +1,33 @@
 # 团队接入指南
 
-## 1. 选择工作区边界
+## 1. 选择安装层和工作区边界
 
-把需求、后端、前端和 `ai-dev-kit` 放在同一个父目录最简单。这个父目录是 Agent 的启动目录，不要求它本身是 Git 仓库。
+把 AI Dev Kit 源码仓库和业务工作区分开。正式项目应锁定一个发布 Tag 的独立 checkout，例如：
 
-如果仓库不能移动，也可以在 `.devkit/devkit.config.json` 中使用相对或绝对路径。相对路径一律相对于工作区根目录解析。
+```text
+D:/ai-develop/ai-dev-kit-releases/0.4.0/
+D:/projects/account-center/
+```
+
+`account-center` 是 Agent 的统一启动目录，不要求本身是 Git 仓库；需求、后端和前端仍然是独立 Git 子目录。不要再把 `ai-dev-kit` clone 到每个工作区。
+
+如果仓库不能移动，可以在 `.devkit/devkit.config.json` 中使用相对或绝对路径。相对路径一律相对于工作区根目录解析。`devKitPath` 必须指向当前锁定发布版，不能长期指向会持续变化的 `main` 工作树。
 
 ## 2. 初始化
 
-运行 `scripts/New-DevWorkspace.ps1`。脚本会：
+从锁定发布目录运行初始化脚本：
+
+```powershell
+$devKitPath = 'D:/ai-develop/ai-dev-kit-releases/0.4.0'
+pwsh "$devKitPath/scripts/New-DevWorkspace.ps1" -WorkspacePath .
+```
+
+脚本会：
 
 - 创建 `.devkit/devkit.config.json` 和 `.agent-work`；
 - 创建 `.devkit/devkit.lock.json` 和 `.devkit/active-context.md`，锁定当前 Core 与 `base` Profile；
-- 把标准 Skills 同步到 `.agents/skills`，并从 `.claude/skills` 建立指向它们的目录链接；
-- 安装只读专职 Agent；
+- 把 Core、Profile/Extension 和启用子仓库的 Skills 以目录链接汇聚到 `.agents/skills`，并为 Claude 建立同源链接；
+- 把 Core 与启用子仓库的专职 Agent 以文件链接或受管薄适配器汇聚到工具发现目录；
 - 安装工作区版 `AGENTS.md` 和 `CLAUDE.md`。
 
 它不会 clone 仓库、安装依赖、提交代码或更改业务文件。
@@ -28,6 +42,7 @@
 - `framework.profile` 选择一个标准产品 Profile；
 - `framework.extensions` 按顺序列出客户或项目扩展及其精确版本；
 - `repositories` 指向需求、后端和前端仓；
+- `repositories.<name>.aiResources` 控制是否把该子仓库的 Skill/Agent 汇聚到工作区根；新模板默认后端、前端启用，需求仓关闭；
 - `qualityGates` 使用 `executable` + `arguments`，不要写整段 shell 字符串；
 - 只在本机验证命令无误后把 `enabled` 改成 `true`；
 - `required: true` 的质量门失败会使整次验证失败。
@@ -65,23 +80,35 @@ Figma 连接方式属于开发者本机或组织工具配置，不把 OAuth、To
 
 老项目任务获批后不要继续扩充第二套开发流程。新建 `new-project` 任务，并把老任务的 `TRANSFORMATION-BRIEF.md` 作为需求来源；后续实现统一使用新项目阶段和工程 Skills。
 
-## 6. 更新框架
+## 6. 更新框架和工作区适配器
 
-升级 `ai-dev-kit`、产品 Profile 或客户 Extension 时，先显式修改配置中的版本，再在工作区执行：
+升级时先准备新的不可变发布目录，例如 `D:/ai-develop/ai-dev-kit-releases/0.5.0`，再显式修改 `devKitPath`、Core/Profile/Extension 版本。随后从目标发布目录运行：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Sync-DevKitAdapters.ps1 -WorkspacePath .
+$devKitPath = 'D:/ai-develop/ai-dev-kit-releases/0.5.0'
+pwsh "$devKitPath/scripts/Sync-DevKitAdapters.ps1" -WorkspacePath .
 ```
 
-同步会更新 Core 托管的 Skills 和专职 Agent，把 Profile/Extension Skills 以目录链接接入，并重新生成锁文件和生效上下文。它不覆盖工作区根部已有的 `AGENTS.md`、`CLAUDE.md`、`devkit.config.json` 或名称不冲突的工作区本地 Skill。旧版工作区如果已经存在复制版 `.claude/skills/<name>`，使用 `-ReplaceClaudeSkillAdapters`；脚本会先备份再替换成链接。
+同步不会复制 Core Skill 正文。它会：
+
+- 把 Core 与 Pack Skill 链接到工作区 `.agents/skills`；
+- 扫描所有未设置 `aiResources: false` 的仓库，把子仓库 AI 资源链接到根发现目录；
+- 为 Claude 建立指向同一 Skill 的适配链接；
+- 重新生成锁文件、生效上下文和 `.devkit/adapter-manifest.json`；
+- 保留名称不冲突的工作区本地 Skill/Agent。
+
+从旧的复制模型迁移时，内容与发布源一致的 Core 副本会自动替换为链接。被本地修改过的副本不会静默覆盖；确认后使用下面的命令，脚本会先备份再替换：
 
 ```powershell
-pwsh ./ai-dev-kit/scripts/Sync-DevKitAdapters.ps1 `
+pwsh "$devKitPath/scripts/Sync-DevKitAdapters.ps1" `
   -WorkspacePath . `
+  -ReplaceManagedCopies `
   -ReplaceClaudeSkillAdapters
 ```
 
-脚本优先创建真正的 SymbolicLink。Windows 未开启 Developer Mode 或没有符号链接权限时，会退化成 NTFS Junction，仍然只维护 `.agents/skills` 一份内容；如果团队要求 Git 中必须保存真正的符号链接，启用 Developer Mode 后增加 `-RequireSymbolicLinks`。
+Skill 目录优先创建 SymbolicLink；Windows 没有权限时退化为 NTFS Junction，仍然保持零复制。Agent 是单文件：优先 SymbolicLink，同盘可退化为 HardLink；跨盘且没有符号链接权限时才使用清单管理的小型适配副本。团队要求完全零复制时启用 Windows Developer Mode，并增加 `-RequireSymbolicLinks`。
+
+子仓库资源与 Core/Profile/Extension/其他子仓库不得使用相同 Skill 名或 Agent 标识。发生冲突时同步直接停止，不会猜测优先级或覆盖来源。
 
 同一版本的源内容发生变化时同步会拒绝，避免发布物静默漂移。仅在框架 feature 分支本地开发且已经审阅变化时使用 `-AcceptSourceChanges`；正式发布应提升版本。完整策略见 [versioning-and-packs.md](versioning-and-packs.md)。
 
