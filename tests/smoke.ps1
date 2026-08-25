@@ -59,6 +59,12 @@ description: 验证前端子仓库 Claude Agent 的工作区汇聚。
 
     & (Join-Path $devKitRoot 'scripts/New-DevWorkspace.ps1') -WorkspacePath $testWorkspace
 
+    # 模拟 0.3.x 工作区已有未登记的子仓库 Skill 链接；0.4.x 应接管同源链接。
+    $legacyManifestPath = Join-Path $testWorkspace '.devkit/adapter-manifest.json'
+    $legacyManifest = Get-Content -LiteralPath $legacyManifestPath -Raw | ConvertFrom-Json
+    $legacyManifest.managedAdapters = @($legacyManifest.managedAdapters | Where-Object { $_.path -ne '.agents/skills/backend-domain' })
+    Write-DevKitJson -Path $legacyManifestPath -Value $legacyManifest
+
     Copy-Item -LiteralPath (Join-Path $testWorkspace 'AGENTS.local.example.md') -Destination (Join-Path $testWorkspace 'AGENTS.local.md')
 
     $configPath = Join-Path $testWorkspace '.devkit/devkit.config.json'

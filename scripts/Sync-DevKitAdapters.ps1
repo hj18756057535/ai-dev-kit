@@ -34,6 +34,7 @@ if (Test-Path -LiteralPath $lockPath -PathType Leaf) {
 
 $adapterRecords = [System.Collections.Generic.List[object]]::new()
 trap {
+    $failureMessage = $_.Exception.Message
     if ($adapterRecords.Count -gt 0) {
         $recoveryManifest = [ordered]@{
             schemaVersion = 3
@@ -48,7 +49,7 @@ trap {
         Write-DevKitJson -Path (Join-Path $workspace '.devkit/adapter-manifest.json') -Value $recoveryManifest
         Write-Warning 'Synchronization stopped after creating some adapters. A recovery manifest was saved; fix the reported conflict and re-run synchronization.'
     }
-    throw
+    throw "Dev Kit synchronization failed: $failureMessage"
 }
 
 function Get-OptionalPropertyValue {
@@ -128,8 +129,23 @@ function Remove-CompatibleManagedCopy {
     )
     $existing = Get-Item -LiteralPath $DestinationPath -Force -ErrorAction SilentlyContinue
     if ($null -eq $existing) { return }
+    if (($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+        $source = [System.IO.Path]::GetFullPath($SourcePath)
+        $linkParent = Split-Path -Parent $DestinationPath
+        $targetsSource = @(
+            @($existing.Target) | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | Where-Object {
+                $candidate = if ([System.IO.Path]::IsPathRooted([string]$_)) { [string]$_ } else { Join-Path $linkParent ([string]$_) }
+                [System.IO.Path]::GetFullPath($candidate).Equals($source, [System.StringComparison]::OrdinalIgnoreCase)
+            }
+        )
+        if ($targetsSource.Count -gt 0) {
+            Remove-Item -LiteralPath $DestinationPath -Force
+            return
+        }
+        if (-not $AllowMigration) { throw "AI resource name collides with an existing workspace resource: $DestinationPath" }
+        throw "Unmanaged link collides with a Dev Kit resource: $DestinationPath"
+    }
     if (-not $AllowMigration) { throw "AI resource name collides with an existing workspace resource: $DestinationPath" }
-    if (($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Unmanaged link collides with a Dev Kit resource: $DestinationPath" }
     $matchesSource = if ($Kind -eq 'Directory') {
         if (-not $existing.PSIsContainer) { $false } else { (Get-DevKitDirectoryFingerprint -RootPath $SourcePath) -eq (Get-DevKitDirectoryFingerprint -RootPath $DestinationPath) }
     } else {
