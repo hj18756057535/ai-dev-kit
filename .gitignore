@@ -2,3 +2,4 @@
 .devkit/
 .claude/agent-memory-local/
 *.tmp
+/.idea/
