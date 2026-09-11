@@ -38,6 +38,56 @@
 - “测试通过”必须附带可复现命令、退出码和日志位置。
 - 产品和客户差异进入独立 Pack；跨项目验证后的通用能力才通过短期 feature 分支回馈 Core。
 
+## 仓库与文档导航
+
+框架仓库的主要结构如下。`.agents/skills` 是跨工具 Skill 正文的唯一规范源，模板和脚本负责把这些规则安装到业务工作区；业务代码不放在本仓库。
+
+```text
+ai-dev-kit/
+├── AGENTS.md                         # Codex 和仓库级开发规则
+├── CLAUDE.md                         # Claude Code 补充入口
+├── devkit.manifest.json              # Core 名称、版本和托管内容清单
+├── .agents/skills/                   # 跨工具通用 Skill 正文，唯一规范源
+├── .codex/agents/                    # Codex 专职 Agent 定义
+├── .claude/agents/                   # Claude Agent 适配定义
+├── docs/                             # 架构、接入、版本和流程说明
+│   └── workflows/                    # 新项目与老项目转化的阶段路线
+├── policies/                         # 交付策略和质量门底线
+├── profiles/base/                    # 默认产品 Profile
+├── templates/workspace/              # 业务工作区入口与配置模板
+├── templates/task/                   # 新项目、老项目及公共任务产物模板
+├── scripts/                          # 初始化、同步、审批、状态和验证脚本
+└── tests/                             # 框架 Smoke 测试及 OpenAPI 夹具
+```
+
+### 文档索引
+
+| 文档 | 适合什么时候阅读 | 主要内容 |
+|---|---|---|
+| [团队接入指南](docs/adoption.md) | 第一次把 Dev Kit 接入业务工作区 | 根工作区初始化、子仓库登记、薄适配器同步、本机规则和接入检查 |
+| [架构说明](docs/architecture.md) | 理解 Core、业务工作区和子仓库的边界 | 规范源、发现入口、任务状态、脚本职责和多仓协作关系 |
+| [新项目交付路线](docs/workflows/new-project.md) | 开发新应用、新模块或边界清晰的新能力 | Requirement → Spec → Design → Plan → 实现 → Review → 人工验收的阶段、输入和退出条件 |
+| [老项目转化路线](docs/workflows/legacy-modernization.md) | 从独立老项目副本提炼知识并转向新框架 | 基线、知识提炼、技术债决策、目标架构映射和新项目交接包 |
+| [框架版本与 Pack](docs/versioning-and-packs.md) | 维护 Core、产品 Profile 或客户 Extension | 版本锁、内容哈希、分层覆盖、发布和跨项目能力回馈方式 |
+| [方法来源与本地化设计](docs/methodology.md) | 了解为什么采用当前流程与门禁 | 开源方法来源、借鉴点以及为本地多 Git、人工审批和遗留转化增加的约束 |
+| [交付策略](policies/delivery-policy.md) | 设计或审查工作流边界 | 写入者模型、审批、安全、回滚和人工责任底线 |
+| [质量门策略](policies/quality-gates.md) | 配置或解释自动化验证 | 质量门命令、证据、失败处理和不能由自动化替代的人工检查 |
+
+建议阅读顺序：首次接入从“README → 团队接入指南 → 对应任务路线”开始；维护框架时再读“架构说明 → 框架版本与 Pack → 方法来源与本地化设计”。具体 Skill 的触发条件和执行规则以 `.agents/skills/<skill-name>/SKILL.md` 为准。
+
+## 参考项目
+
+AI Dev Kit 没有把下列项目作为运行时依赖，也没有直接复制整套代码；它提炼的是可验证的软件交付方法，再结合本团队的多 Git、本地调试、人工审批和老项目转化需求形成自己的 Skills、模板和 PowerShell 工具。
+
+| 参考项目 | 主要借鉴点 | 在 AI Dev Kit 中的体现 |
+|---|---|---|
+| [obra/superpowers](https://github.com/obra/superpowers) | 先澄清与设计、人工确认后计划、按任务实现、Review 和完成前验证 | 可组合阶段 Skills，Spec/Design/Plan 人工门，独立 Review 与可复现验证证据 |
+| [github/spec-kit](https://github.com/github/spec-kit) | Spec-Driven Development，以持久化产物逐步收敛意图 | `REQUIREMENT.md` → `SPEC.md` → `DESIGN.md` → `PLAN.md` → `TASKS.md` → 实现与验证 |
+| [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) | 完整 SDLC、专业角色和阶段化工作流 | 需求、架构、实现、测试、Review 职责分离，以及新项目/老项目两条总体路线 |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | 把工程师日常活动沉淀为可直接调用的实用 Skills 和专业角色 | 项目级 Skills、专职 Agent、短命令脚本、浏览器/Review/验证等面向开发者的执行证据 |
+
+更完整的对应关系和本地化取舍见 [方法来源与本地化设计](docs/methodology.md)。如果未来直接引入外部源码、模板或资源，必须单独核对许可证、保留归属说明并记录版本；“方法参考”不能替代依赖和许可证治理。
+
 ## 推荐工作区
 
 `ai-dev-kit` 不再放进业务工作区，也不把整套 Core 资源复制到每个项目。框架源码和版本化发布目录独立保存，业务工作区只保留标准发现入口、链接、配置和任务证据：

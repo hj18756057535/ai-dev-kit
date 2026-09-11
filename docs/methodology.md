@@ -4,7 +4,7 @@
 
 | 来源 | 借鉴点 | 在 AI Dev Kit 中的落点 |
 |---|---|---|
-| [obra/superpowers](https://github.com/obra/superpowers) | 先澄清和设计、人工确认后计划、按任务开发、Review、完成前验证 | 四个可组合 Skills、spec/design/plan 人工门、独立 Review 和可复现证据 |
+| [obra/superpowers](https://github.com/obra/superpowers) | 先澄清和设计、人工确认后计划、按任务开发、Review、完成前验证 | 阶段化可组合 Skills、spec/design/plan 人工门、独立 Review 和可复现证据 |
 | [github/spec-kit](https://github.com/github/spec-kit) | Spec-Driven Development，把意图逐步收敛成规格、计划和任务 | `REQUIREMENT.md` → `SPEC.md` → `DESIGN.md` → `PLAN.md` → `TASKS.md` |
 | [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) | 完整 SDLC 角色和阶段化产物 | 需求、架构、实现、测试、Review 的职责分离，以及统一任务目录 |
 | [garrytan/gstack](https://github.com/garrytan/gstack) | 把工程师日常工作固化成可直接调用的实用 Skills | 项目级 Skills、工具适配器、短命令脚本和面向开发者的证据输出 |
