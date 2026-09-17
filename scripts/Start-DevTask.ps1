@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string]$TaskId,
     [Parameter(Mandatory)][string]$Title,
     [Parameter(Mandatory)][ValidateSet('new-project', 'legacy-modernization')][string]$Track,
-    [Parameter(Mandatory)][string]$RequirementSource
+    [Parameter(Mandatory)][string]$RequirementSource,
+    [ValidateSet('plan-first', 'staged')][string]$Workflow = 'plan-first'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,6 +52,7 @@ else {
 
 foreach ($templateDirectory in $templateDirectories) {
     Get-ChildItem -LiteralPath $templateDirectory -File | ForEach-Object {
+        if ($Workflow -eq 'plan-first' -and $_.Name -notin @('PLAN.md', 'TEST-REPORT.md', 'ACCEPTANCE.md', 'WORKFLOW.md', 'LEGACY-BASELINE.md', 'LEGACY-KNOWLEDGE.md', 'TRANSFORMATION-BRIEF.md')) { return }
         Expand-DevKitTemplate -TemplatePath $_.FullName -DestinationPath (Join-Path $taskRoot $_.Name) -Tokens $tokens
     }
 }
@@ -60,6 +62,7 @@ $approval = {
 }
 $manifest = [ordered]@{
     schemaVersion = 1
+    workflow = $Workflow
     taskId = $TaskId
     title = $Title
     track = $Track
@@ -92,12 +95,17 @@ $manifest = [ordered]@{
     createdAt = $createdAt
     updatedAt = $createdAt
 }
+if ($Workflow -eq 'plan-first') {
+    $manifest.Remove('status')
+    $manifest.Remove('risk')
+    $manifest.approvals = [ordered]@{ acceptance = & $approval }
+}
 Write-DevKitJson -Path (Join-Path $taskRoot 'task.json') -Value $manifest
 
 Write-Host "任务已创建：$taskRoot"
 Write-Host "完整流程：$taskRoot\WORKFLOW.md"
 if ($Track -eq 'new-project') {
-    Write-Host "第一步：使用 `$analyze-cross-repo-requirement 分析 $TaskId，完成规格后停止等待人工审批。"
+    Write-Host "第一步：读取 PLAN.md，明确范围和验收、展示切片计划，再按任务 workflow 推进。"
 }
 else {
     Write-Host "第一步：确认这是老项目独立副本；使用 `$modernize-legacy-project 为 $TaskId 建立基线、提炼知识并准备新项目转化包。"

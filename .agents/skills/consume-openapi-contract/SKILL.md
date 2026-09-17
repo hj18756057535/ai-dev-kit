@@ -5,7 +5,7 @@ description: 查询、验证和消费 Swagger 2.0 或 OpenAPI 3.x 服务契约�
 
 # OpenAPI 契约消费
 
-把服务契约视为版本化输入。查询可以只读执行；生成类型、修改客户端或接入业务代码前，要求相关 Spec、Design 和 Plan 已批准。
+把服务契约视为版本化输入。按任务范围查询、生成或集成；遵循当前 workflow 和已有授权，不增加固定的文档审批门。
 
 ## 锁定契约来源
 
@@ -29,6 +29,5 @@ description: 查询、验证和消费 Swagger 2.0 或 OpenAPI 3.x 服务契约�
 1. 生成前刷新来源并比对指纹。输入变化时先检查已选操作和引用 Schema 的差异，再决定是否重新生成。
 2. 删除操作/字段、收紧 required、类型/format/枚举变化、响应码/媒体类型变化、认证变化和语义变化都按潜在破坏性变更审查；通用结构 diff 不能替代语义 Review。
 3. 使用契约样例和脱敏真实样例验证序列化、反序列化、错误、空值、分页、认证和超时；条件允许时运行 mock/contract test 和目标环境联调。
-4. 在 `DESIGN.md`、`CHANGES.md` 和 `TEST-REPORT.md` 记录来源指纹、选定操作、生成命令、手写适配、差异结论、测试证据和未验证项。
-5. 前端调用方实现同时使用 `$develop-vue-typescript-frontend`；完成后交给 `$review-and-verify-change`。
-
+4. 在 PLAN.md 关联来源、选定操作、生成方式和差异结论，在 TEST-REPORT.md 记录验证与缺口；复杂设计再单独展开。
+5. 前端调用方实现同时使用 `$develop-vue-typescript-frontend`；完成后按项目责任交接；专项审查使用 $review-and-verify-change。

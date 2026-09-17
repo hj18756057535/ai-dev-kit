@@ -400,6 +400,16 @@ function Get-DevKitTaskManifest {
     }
 }
 
+function Get-DevKitTaskWorkflow {
+    param([Parameter(Mandatory)]$Task)
+    $property = $Task.PSObject.Properties['workflow']
+    if ($null -eq $property) { return 'staged' }
+    if ([string]$property.Value -notin @('plan-first', 'staged')) {
+        throw "Unsupported task workflow: $($property.Value)"
+    }
+    return [string]$property.Value
+}
+
 function Write-DevKitJson {
     param(
         [Parameter(Mandatory)][string]$Path,

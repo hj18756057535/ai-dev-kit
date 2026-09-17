@@ -218,16 +218,69 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         Write-Warning 'Node.js is unavailable; skipping optional OpenAPI inspector execution smoke.'
     }
 
+    # 新默认流程：最小产物、无三次审批、状态不读取历史 passed。
+    & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') -WorkspacePath $testWorkspace -TaskId 'PLAN-001' -Title '计划驱动验证' -Track new-project -RequirementSource 'requirements/PLAN-001.md'
+    $planTask = Join-Path $testWorkspace '.agent-work/PLAN-001'
+    $planManifest = Get-DevKitTaskManifest $planTask
+    if ((Get-DevKitTaskWorkflow $planManifest) -ne 'plan-first' -or @($planManifest.approvals.PSObject.Properties).Count -ne 1) {
+        throw 'Default workflow should have only the human acceptance record.'
+    }
+    $expectedPlanFiles = @('task.json', 'WORKFLOW.md', 'PLAN.md', 'TEST-REPORT.md', 'ACCEPTANCE.md')
+    $actualPlanFiles = @(Get-ChildItem -LiteralPath $planTask -File | ForEach-Object { $_.Name })
+    if (@(Compare-Object $expectedPlanFiles $actualPlanFiles).Count -ne 0) {
+        throw 'Default task generated redundant or missing artifacts.'
+    }
+    function Assert-TaskActionFails {
+        param([scriptblock]$Action, [string]$Expected)
+        $failure = $null
+        try { & $Action } catch { $failure = $_.Exception.Message }
+        if ($null -eq $failure -or $failure -notmatch $Expected) {
+            throw "Expected failure '$Expected', received '$failure'."
+        }
+    }
+    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor implementation
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion } 'human acceptance'
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate spec -Status approved -ApprovedBy smoke-test } 'do not require'
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status approved -ApprovedBy smoke-test } 'decision scope'
+    $planText = "# 当前计划`n`n| 切片 | 结果 | 进展 |`n|---|---|---|`n| T-009 | 权限过滤 | 进行中 |`n`n下一步：核对边界。`n"
+    Write-DevKitText -Path (Join-Path $planTask 'PLAN.md') -Content $planText
+    $beforeEvidence = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
+    if (-not $beforeEvidence.Contains($planText)) { throw 'Status did not display the actual development plan.' }
+    $reportBefore = (Get-FileHash -LiteralPath (Join-Path $planTask 'TEST-REPORT.md')).Hash
+    & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001
+    if ((Get-FileHash -LiteralPath (Join-Path $planTask 'TEST-REPORT.md')).Hash -ne $reportBefore) {
+        throw 'Quality runner modified the human handoff summary.'
+    }
+    if (@(Get-ChildItem -LiteralPath (Join-Path $planTask 'evidence/quality-gates') -Filter REPORT.md -Recurse).Count -ne 1) {
+        throw 'Quality runner did not preserve the per-run report.'
+    }
+    $afterEvidence = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
+    if ($beforeEvidence -ne $afterEvidence) { throw 'Historical quality evidence changed the displayed task progress.' }
+    Write-DevKitText -Path (Join-Path $planTask 'evidence/quality-gates/unrelated/quality-summary.json') -Content '{"taskId":"OTHER-001","overallStatus":"passed"}'
+    Write-DevKitText -Path (Join-Path $planTask 'evidence/quality-gates/broken/quality-summary.json') -Content '{invalid'
+    $afterInvalid = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
+    if ($beforeEvidence -ne $afterInvalid) { throw 'Unrelated or broken historical evidence affected plan display.' }
+    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status approved -ApprovedBy smoke-test -Notes '模拟人工决定，仅用于临时夹具：PLAN-001/T-009；代码夹具版本 1；验证证据见 TEST-REPORT.md；不涉及真实业务验收。'
+    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion
+    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status revoked -ApprovedBy smoke-test -Notes '模拟撤回：范围已变化，需要重新人工验证。'
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion } 'human acceptance'
+    Write-DevKitText -Path (Join-Path $planTask 'TEST-REPORT.md') -Content ''
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor verification } 'missing or empty'
+    $planManifest.workflow = 'unknown-workflow'
+    Write-DevKitJson -Path (Join-Path $planTask 'task.json') -Value $planManifest
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 } 'Unsupported task workflow'
+
+    # 旧工作流保持原审批语义；状态展示不再推断完成阶段。
     & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') `
         -WorkspacePath $testWorkspace `
         -TaskId 'NEW-001' `
-        -Title 'Smoke new project' `
+        -Title 'Smoke new project' -Workflow staged `
         -Track 'new-project' `
         -RequirementSource 'requirements/NEW-001.md'
 
     $newTask = Join-Path $testWorkspace '.agent-work/NEW-001'
     $newTaskManifest = Get-Content -LiteralPath (Join-Path $newTask 'task.json') -Raw | ConvertFrom-Json
-    if ([string]$newTaskManifest.deliveryFramework.version -ne '0.4.0' -or
+    if ([string]$newTaskManifest.deliveryFramework.version -ne [string](Get-Content -LiteralPath (Join-Path $devKitRoot 'devkit.manifest.json') -Raw | ConvertFrom-Json).version -or
         [string]$newTaskManifest.deliveryFramework.profile.name -ne 'base' -or
         [string]$newTaskManifest.deliveryFramework.extensions[0].name -ne 'customer-a') {
         throw 'Task manifest does not record the locked framework, Profile, and Extension versions.'
@@ -238,12 +291,13 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         throw 'New-project WORKFLOW.md contains unresolved template tokens.'
     }
     $initialStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($initialStatus -notmatch '当前阶段：需求分析与规格确认') {
+    if ($initialStatus -notmatch 'spec=pending' -or $initialStatus -notmatch '流程：staged') {
         throw 'New-project initial status did not identify the requirement/specification stage.'
     }
     if ($initialStatus -match 'pwsh\s+"?\./[A-Za-z]:/') {
         throw 'New-project status generated an invalid relative prefix before an absolute cross-drive path.'
     }
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor implementation } 'Approval gate'
     foreach ($gate in @('spec', 'design', 'plan')) {
         & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
             -TaskPath $newTask `
@@ -253,7 +307,7 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
     }
     & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor 'implementation'
     $implementationStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($implementationStatus -notmatch '当前阶段：纵向切片开发') {
+    if ($implementationStatus -notmatch 'plan=approved') {
         throw 'New-project status did not advance to implementation after approvals.'
     }
     & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001'
@@ -264,23 +318,27 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         -ApprovedBy 'smoke-test'
     & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor 'completion'
     $completedStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($completedStatus -notmatch '当前阶段：已完成人工验收') {
+    if ($completedStatus -notmatch '人工验收记录：approved') {
         throw 'New-project status did not advance to completed after acceptance.'
     }
 
     & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') `
         -WorkspacePath $testWorkspace `
         -TaskId 'LEGACY-001' `
-        -Title 'Smoke legacy modernization' `
+        -Title 'Smoke legacy modernization' -Workflow staged `
         -Track 'legacy-modernization' `
         -RequirementSource 'requirements/LEGACY-001.md'
     $legacyTask = Join-Path $testWorkspace '.agent-work/LEGACY-001'
+    $oldManifest = Get-DevKitTaskManifest $legacyTask
+    $oldManifest.PSObject.Properties.Remove('workflow')
+    Write-DevKitJson -Path (Join-Path $legacyTask 'task.json') -Value $oldManifest
+    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor implementation } 'Approval gate'
     $legacyWorkflowContent = Get-Content -LiteralPath (Join-Path $legacyTask 'WORKFLOW.md') -Raw
     if ($legacyWorkflowContent -match '\{\{[A-Z0-9_]+\}\}') {
         throw 'Legacy WORKFLOW.md contains unresolved template tokens.'
     }
     $legacyStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyStatus -notmatch '当前阶段：独立基线、知识提炼与规格确认') {
+    if ($legacyStatus -notmatch '流程：staged' -or $legacyStatus -notmatch 'spec=pending') {
         throw 'Legacy initial status did not identify the isolated baseline and knowledge-extraction stage.'
     }
     if ($legacyStatus -match 'pwsh\s+"?\./[A-Za-z]:/') {
@@ -306,12 +364,12 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
     }
     & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor 'implementation'
     $legacyHandoffStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyHandoffStatus -notmatch '当前阶段：整理新项目交接资产') {
+    if ($legacyHandoffStatus -notmatch 'plan=approved') {
         throw 'Legacy status did not advance to new-project handoff asset preparation.'
     }
     & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001'
     $legacyAcceptanceStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyAcceptanceStatus -notmatch '当前阶段：人工确认转化交接包') {
+    if ($legacyAcceptanceStatus -ne $legacyHandoffStatus) {
         throw 'Legacy status did not advance to transformation-package acceptance.'
     }
     & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
@@ -321,7 +379,7 @@ description: 用于验证同步不会删除工作区自行维护的 Skill。
         -ApprovedBy 'smoke-test'
     & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor 'completion'
     $legacyCompletedStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyCompletedStatus -notmatch '当前阶段：转化交接包已批准' -or $legacyCompletedStatus -notmatch '创建独立的 new-project 任务') {
+    if ($legacyCompletedStatus -notmatch '人工验收记录：approved' -or $legacyCompletedStatus -notmatch '创建独立的 new-project 任务') {
         throw 'Legacy completion did not hand off to the new-project workflow.'
     }
 

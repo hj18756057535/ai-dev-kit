@@ -1,15 +1,12 @@
-# Quality gates
+# 关键结果校验
 
-Every enabled gate has a repository, executable, argument array, and required/optional status.
+自测先回答本次验收标准是否达成，再按影响补充关键边界、失败路径和回归。使用仓库已有检查，不为低影响修改机械增加全套测试。
 
-Required gates should normally cover:
+- 每个启用的质量门配置仓库、可执行文件、参数数组及 required/optional；不执行任意 Shell 字符串。
+- 必需检查失败不得报告自测通过。未运行、环境不可用、跳过与失败分别说明；可选检查失败也要保留记录。
+- 在 PLAN.md 指定 Agent、CI、人工的验证责任。人工负责的浏览器或业务检查列为待验证，不能从验收范围删除。
+- TEST-REPORT.md 维护当前验收覆盖和交接摘要；每次自动化运行独立保存到 evidence/quality-gates，保留日志、退出码和未验证项。
+- 历史 passed 只说明当时的命令结果，不证明当前代码、自测完成或人工验收。代码、环境或配置有相关变化时，重跑受影响检查并更新引用。
+- 交接列出实际代码基线、未提交及相关未跟踪改动、测试后新增修改、风险和人工检查步骤。自动化不能证明业务需求完整，也不能替人接受风险。
 
-- build or compile;
-- unit and integration tests relevant to the change;
-- contract or schema compatibility for cross-repository work;
-- static analysis and security checks already adopted by the project;
-- legacy characterization and regression comparisons for modernization work.
-
-A passing command is evidence, not proof by itself. `REVIEW.md` must still assess correctness, security, compatibility, missing tests, operability, and rollback risk.
-
-Do not hide flaky or unavailable gates. Record them as skipped or failed with a reason and obtain an explicit risk acceptance if delivery continues.
+当前脚本不校验报告的代码指纹；状态展示和人工决定记录不得把最新报告当作当前有效证据。staged 兼容检查仍查看历史报告，必须由人工核对适用范围。

@@ -125,7 +125,6 @@ $summary = [ordered]@{
 $summaryPath = Join-Path $runPath 'quality-summary.json'
 Write-DevKitJson -Path $summaryPath -Value $summary
 
-$reportPath = Join-Path $taskPath 'TEST-REPORT.md'
 $reportLines = [System.Collections.Generic.List[string]]::new()
 $reportLines.Add('')
 $reportLines.Add("## 自动化质量门运行 $runId")
@@ -139,7 +138,8 @@ foreach ($result in $results) {
     $logCell = '`' + [string]$result.log + '`'
     $reportLines.Add("| $($result.name) | $($result.repository) | $($result.required) | $($result.status) | $($result.exitCode) | $logCell |")
 }
-Add-Content -LiteralPath $reportPath -Value ($reportLines -join [Environment]::NewLine) -Encoding utf8
+Write-DevKitText -Path (Join-Path $runPath 'REPORT.md') -Content (($reportLines -join [Environment]::NewLine) + [Environment]::NewLine)
+Write-Host '请在 TEST-REPORT.md 引用本次适用证据并更新验收覆盖；脚本不覆盖人工交接摘要。'
 
 Write-Host "Quality summary: $summaryPath"
 if ($overallStatus -eq 'failed') {

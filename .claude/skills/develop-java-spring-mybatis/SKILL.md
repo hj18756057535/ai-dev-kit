@@ -1,15 +1,15 @@
 ---
 name: develop-java-spring-mybatis
-description: 在 Java + Spring + MyBatis/MyBatis-Plus 项目中实现或修改已批准的后端切片。用于 Controller、应用/领域 Service、DTO、持久化模型、Mapper、事务、校验、对象映射、授权和定向测试。优先应用仓库专属规则，不得绕过 spec、design 或 plan 审批门。
+description: 在 Java + Spring + MyBatis/MyBatis-Plus 项目中实现或修改任务范围内的后端切片。用于 Controller、应用/领域 Service、DTO、持久化模型、Mapper、事务、校验、对象映射、授权和定向测试。优先应用仓库专属规则和当前任务授权。
 ---
 
 # Java Spring MyBatis 开发
 
-实现最小的已批准纵向切片。以仓库 `AGENTS.md`、`AGENTS.local.md`、构建文件、现有代码和 `TECHNICAL-PROFILE.md` 作为技术栈约定的事实源。
+按 PLAN.md 实现当前可验证切片；任务流程边界由 $deliver-new-project 管理。以仓库 `AGENTS.md`、`AGENTS.local.md`、构建文件、现有代码和 `TECHNICAL-PROFILE.md` 作为技术栈约定的事实源。
 
 ## 明确实现边界
 
-1. 读取当前任务、已批准规格/设计/计划、工作区规则、仓库规则和本地环境。
+1. 读取当前任务、PLAN.md 及按需展开的规格/设计、工作区规则、仓库规则和本地环境。
 2. 识别入口、受影响契约、事务边界、持久化路径、授权边界和定向验证命令。
 3. 引入新抽象、依赖、注解、响应包装或目录布局前，先搜索同模块可运行范例。
 4. HTTP、RPC、事件或前端契约变化时使用 `$design-api-contract`。
@@ -40,8 +40,8 @@ description: 在 Java + Spring + MyBatis/MyBatis-Plus 项目中实现或修改�
 
 ## 验证与交付
 
-1. 增加或更新能够证明行为变化的测试；Bug 修复必须覆盖原失败。
+1. 按风险选择能够证明行为变化的检查；可复现 Bug 优先验证原失败和相关回归，不为低影响修改机械补测试。
 2. 使用 `AGENTS.local.md` 记录的绝对工具路径，运行最小有效测试、编译、静态检查和质量门；构建配置跳过的测试不得声称已运行。
 3. 检查 diff 中属于本切片的契约、迁移、配置、生成文件和调用方变化。
 4. 在任务产物中记录文件、命令、退出码、证据、跳过项和残余风险。
-5. 实现暴露契约、数据模型、安全边界、依赖或范围变化时，回到相应审批门。
+5. 实质变化先核对已有授权；仅关键取舍或超范围操作请求决定，其他调整更新 PLAN.md。

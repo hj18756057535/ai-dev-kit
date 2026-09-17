@@ -35,4 +35,4 @@ description: 设计、增加、修改或审查前端国际化资源、命名空�
 4. 至少抽查长文本、复数、金额/日期、空值、错误和辅助技术可读标签。
 5. 把验证命令、语言覆盖和未解决翻译风险写入 `TEST-REPORT.md`。
 
-完成前读取 [references/i18n-quality-checklist.md](references/i18n-quality-checklist.md)。
+复杂国际化变更需要补充检查时读取 [references/i18n-quality-checklist.md](references/i18n-quality-checklist.md)。

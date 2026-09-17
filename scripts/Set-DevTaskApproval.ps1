@@ -13,6 +13,10 @@ $ErrorActionPreference = 'Stop'
 
 $resolvedTaskPath = [System.IO.Path]::GetFullPath($TaskPath)
 $manifest = Get-DevKitTaskManifest $resolvedTaskPath
+$isPlanFirst = (Get-DevKitTaskWorkflow $manifest) -eq 'plan-first'
+if ($isPlanFirst -and $Gate -ne 'acceptance') {
+    throw 'plan-first tasks do not require spec/design/plan approvals. Record scope and key decisions in PLAN.md.'
+}
 
 function Test-ApprovalIsApproved {
     param([string]$Name)
@@ -20,7 +24,11 @@ function Test-ApprovalIsApproved {
     return $null -ne $property -and [string]$property.Value.status -eq 'approved'
 }
 
-if ($Status -eq 'approved') {
+if ($isPlanFirst -and [string]::IsNullOrWhiteSpace($Notes)) {
+    throw 'Record the actual decision scope, code version, evidence and remaining risks with -Notes; ApprovedBy is not identity verification.'
+}
+
+if ($Status -eq 'approved' -and -not $isPlanFirst) {
     if ($Gate -in @('design', 'plan', 'acceptance') -and -not (Test-ApprovalIsApproved 'spec')) {
         throw "Spec must be approved before approving $Gate."
     }
@@ -66,10 +74,14 @@ $event = [pscustomobject][ordered]@{
 $manifest.approvalHistory = @($manifest.approvalHistory) + $event
 $manifest.updatedAt = $timestamp
 
-if ($Status -eq 'changes-requested') {
+if (-not $isPlanFirst -and $Status -eq 'changes-requested') {
     $manifest.status = "$Gate-changes-requested"
 }
-elseif ($Status -eq 'approved') {
+elseif ($isPlanFirst -and [string]::IsNullOrWhiteSpace($Notes)) {
+    throw 'Record the actual decision scope, code version, evidence and remaining risks with -Notes; ApprovedBy is not identity verification.'
+}
+
+if ($Status -eq 'approved' -and -not $isPlanFirst) {
     $manifest.status = switch ($Gate) {
         'spec' { 'specified' }
         'design' { 'designed' }
