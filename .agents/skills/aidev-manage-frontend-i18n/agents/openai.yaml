@@ -1,0 +1,4 @@
+interface:
+  display_name: "前端国际化工程"
+  short_description: "设计并验证可维护、可扩展且结构一致的前端多语言资源和交互"
+  default_prompt: "使用 $aidev-manage-frontend-i18n 设计或修改前端国际化资源并验证一致性。"

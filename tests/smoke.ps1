@@ -1,421 +1,118 @@
+#requires -Version 7.0
 [CmdletBinding()]
 param()
-
 $ErrorActionPreference = 'Stop'
-$devKitRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-. (Join-Path $devKitRoot 'scripts/DevKit.Common.ps1')
-$tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
-$testWorkspace = Join-Path $tempRoot ("ai-dev-kit-smoke-" + [guid]::NewGuid().ToString('N'))
-
+$kitRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$installer = Join-Path $kitRoot 'scripts/Initialize-Project.ps1'
+$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('devkit-smoke-' + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $testRoot
+$links = [Collections.Generic.List[string]]::new()
+function Assert-True($Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Assert-Fails([scriptblock]$Action, [string]$Message) {
+    $failed = $false
+    try { & $Action | Out-Null } catch { $failed = $true }
+    Assert-True $failed $Message
+}
+function New-TestProject([string]$Name) {
+    $path = Join-Path $testRoot $Name
+    $null = New-Item -ItemType Directory -Path $path
+    return $path
+}
+function Register-TestAdapters([string]$Project) {
+    foreach ($skill in Get-ChildItem -LiteralPath (Join-Path $kitRoot '.agents/skills') -Directory -Filter 'aidev-*') {
+        $links.Add((Join-Path $Project ".claude/skills/$($skill.Name)"))
+    }
+}
 try {
-    New-Item -ItemType Directory -Path $testWorkspace -Force | Out-Null
-    foreach ($repository in @('requirements', 'backend', 'frontend')) {
-        New-Item -ItemType Directory -Path (Join-Path $testWorkspace "$repository/.git") -Force | Out-Null
-    }
+    $both = New-TestProject 'both'
+    $localEnvironment = Join-Path $both 'AGENTS.local.md'
+    Set-Content -LiteralPath $localEnvironment -Value 'Existing verified local environment' -Encoding utf8
+    $localEnvironmentHash = (Get-FileHash -LiteralPath $localEnvironment).Hash
+    Register-TestAdapters $both
+    $null = New-Item -ItemType Directory -Path (Join-Path $both '.claude/skills/other-tool')
+    Set-Content -LiteralPath (Join-Path $both '.claude/skills/other-tool/rule.md') -Value 'other tool rules' -Encoding utf8
+    & $installer -ProjectPath $both
+    $productTemplate = Join-Path $both '.agents/skills/aidev-deliver-new-project/assets/PRODUCT.md'
+    Assert-True (Test-Path -LiteralPath $productTemplate) 'Project did not receive the product template.'
+    Assert-True (Test-Path -LiteralPath (Join-Path $both 'AGENTS.local.example.md')) 'Local environment example was not installed.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $both 'docs'))) 'Initialization should not generate empty product documents.'
+    $adapter = Get-Item -LiteralPath (Join-Path $both '.claude/skills/aidev-deliver-new-project') -Force
+    Assert-True ($adapter.ResolveLinkTarget($true).FullName -eq (Join-Path $both '.agents/skills/aidev-deliver-new-project')) 'Claude does not resolve to project canonical skills.'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $both '.claude/skills/other-tool/rule.md') -Raw -Encoding utf8).Trim() -eq 'other tool rules') 'Unrelated Claude skill was changed.'
+    $before = (Get-FileHash -LiteralPath $productTemplate).Hash
+    $writeTime = (Get-Item -LiteralPath $productTemplate).LastWriteTimeUtc
+    & $installer -ProjectPath $both
+    Assert-True ((Get-Item -LiteralPath $productTemplate).LastWriteTimeUtc -eq $writeTime) 'Repeat initialization rewrote identical files.'
+    Assert-True ((Get-FileHash -LiteralPath $productTemplate).Hash -eq $before) 'Repeat initialization changed skill content.'
+    Assert-True ((Get-FileHash -LiteralPath $localEnvironment).Hash -eq $localEnvironmentHash) 'Initialization changed the existing local environment.'
 
-    $backendSkillPath = Join-Path $testWorkspace 'backend/.agents/skills/backend-domain'
-    New-Item -ItemType Directory -Path $backendSkillPath -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $backendSkillPath 'SKILL.md') -Content @"
----
-name: backend-domain
-description: 用于验证后端子仓库 Skill 会以链接汇聚到工作区根目录。
----
+    $codex = New-TestProject 'codex'
+    $null = New-Item -ItemType Directory -Path (Join-Path $codex '.agents/skills/custom')
+    Set-Content -LiteralPath (Join-Path $codex '.agents/skills/custom/rule.md') -Value 'existing project rule' -Encoding utf8
+    & $installer -ProjectPath $codex -Tool Codex
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $codex 'AGENTS.local.md'))) 'Initialization fabricated a local environment file.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $codex '.claude'))) 'Codex-only initialization wrote Claude files.'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $codex '.agents/skills/custom/rule.md') -Raw -Encoding utf8).Trim() -eq 'existing project rule') 'Unrelated project skill was changed.'
 
-# 后端领域 Skill
+    $claude = New-TestProject 'claude'
+    Register-TestAdapters $claude
+    & $installer -ProjectPath $claude -Tool Claude
+    Assert-True (Test-Path -LiteralPath (Join-Path $claude 'AGENTS.md')) 'Claude instructions reference a missing AGENTS.md.'
 
-只在后端仓库范围内使用。
-"@
-    $frontendClaudeSkillPath = Join-Path $testWorkspace 'frontend/.claude/skills/frontend-legacy-ui'
-    New-Item -ItemType Directory -Path $frontendClaudeSkillPath -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $frontendClaudeSkillPath 'SKILL.md') -Content @"
----
-name: frontend-legacy-ui
-description: 用于验证 Claude 专属子仓库 Skill 的根目录发现链接。
----
+    $preview = New-TestProject 'preview'
+    & $installer -ProjectPath $preview -WhatIf
+    Assert-True (@(Get-ChildItem -LiteralPath $preview -Force).Count -eq 0) 'WhatIf wrote files.'
 
-# 前端 Claude Skill
+    $conflict = New-TestProject 'rules-conflict'
+    Set-Content -LiteralPath (Join-Path $conflict 'AGENTS.md') -Value 'user rules' -Encoding utf8
+    Assert-Fails { & $installer -ProjectPath $conflict } 'Different project rules should block initialization.'
+    Assert-True (@(Get-ChildItem -LiteralPath $conflict -Force).Count -eq 1) 'Conflict preflight partially installed files.'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $conflict 'AGENTS.md') -Raw -Encoding utf8).Trim() -eq 'user rules') 'Existing rules overwritten.'
 
-只在前端仓库范围内使用。
-"@
-    $backendCodexAgents = Join-Path $testWorkspace 'backend/.codex/agents'
-    New-Item -ItemType Directory -Path $backendCodexAgents -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $backendCodexAgents 'backend-domain.toml') -Content @"
-name = "backend_domain"
-description = "验证后端子仓库 Codex Agent 的工作区汇聚。"
-developer_instructions = """
-只读分析后端领域边界并返回证据。
-"""
-"@
-    $frontendClaudeAgents = Join-Path $testWorkspace 'frontend/.claude/agents'
-    New-Item -ItemType Directory -Path $frontendClaudeAgents -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $frontendClaudeAgents 'frontend-ui.md') -Content @"
----
-name: frontend-ui
-description: 验证前端子仓库 Claude Agent 的工作区汇聚。
----
+    Set-Content -LiteralPath $productTemplate -Value 'project-specific skill' -Encoding utf8
+    Assert-Fails { & $installer -ProjectPath $both } 'Changed same-name skill should block installation.'
+    Assert-True ((Get-Content -LiteralPath $productTemplate -Raw -Encoding utf8).Trim() -eq 'project-specific skill') 'Changed project skill overwritten.'
 
-只读分析前端 UI 边界并返回证据。
-"@
+    $directoryConflict = New-TestProject 'directory-conflict'
+    $null = New-Item -ItemType Directory -Path (Join-Path $directoryConflict 'AGENTS.md')
+    Assert-Fails { & $installer -ProjectPath $directoryConflict } 'A directory at a file destination should be rejected.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $directoryConflict '.agents'))) 'Directory conflict wrote skills.'
 
-    & (Join-Path $devKitRoot 'scripts/New-DevWorkspace.ps1') -WorkspacePath $testWorkspace
+    $redirect = New-TestProject 'redirect'
+    $external = New-TestProject 'external'
+    $redirectPath = Join-Path $redirect '.agents'
+    $links.Add($redirectPath)
+    $linkType = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
+    $null = New-Item -ItemType $linkType -Path $redirectPath -Target $external
+    Assert-Fails { & $installer -ProjectPath $redirect -Tool Codex } 'Installation followed an existing redirected skill directory.'
+    Assert-True (@(Get-ChildItem -LiteralPath $external -Force).Count -eq 0) 'Installation wrote outside the selected project.'
 
-    # 模拟 0.3.x 工作区已有未登记的子仓库 Skill 链接；0.4.x 应接管同源链接。
-    $legacyManifestPath = Join-Path $testWorkspace '.devkit/adapter-manifest.json'
-    $legacyManifest = Get-Content -LiteralPath $legacyManifestPath -Raw | ConvertFrom-Json
-    $legacyManifest.managedAdapters = @($legacyManifest.managedAdapters | Where-Object { $_.path -ne '.agents/skills/backend-domain' })
-    Write-DevKitJson -Path $legacyManifestPath -Value $legacyManifest
+    Assert-Fails { & $installer -ProjectPath $kitRoot } 'Installation into the Kit itself should be rejected.'
 
-    Copy-Item -LiteralPath (Join-Path $testWorkspace 'AGENTS.local.example.md') -Destination (Join-Path $testWorkspace 'AGENTS.local.md')
-
-    $configPath = Join-Path $testWorkspace '.devkit/devkit.config.json'
-    $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
-    $config.qualityGates = @(
-        [pscustomobject][ordered]@{
-            name = 'framework-self-check'
-            repository = 'backend'
-            executable = (Get-Process -Id $PID).Path
-            arguments = @('-NoProfile', '-File', (Join-Path $devKitRoot 'scripts/Test-DevKit.ps1'))
-            enabled = $true
-            required = $true
-        }
-    )
-
-    $extensionPath = Join-Path $testWorkspace 'packs/customer-a'
-    & (Join-Path $devKitRoot 'scripts/New-DevKitPack.ps1') `
-        -PackPath $extensionPath `
-        -Kind 'extension' `
-        -Name 'customer-a' `
-        -Version '1.0.0'
-    $extensionSkillPath = Join-Path $extensionPath 'skills/customer-a-delivery'
-    New-Item -ItemType Directory -Path $extensionSkillPath -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $extensionSkillPath 'SKILL.md') -Content @'
----
-name: customer-a-delivery
-description: 用于验证客户 Extension Skill 的安装、版本锁定和跨工具链接。
----
-
-# 客户 A 交付验证
-
-仅用于 AI Dev Kit 烟雾测试。
-'@
-    $config.framework.extensions = @(
-        [pscustomobject][ordered]@{
-            name = 'customer-a'
-            version = '1.0.0'
-            path = 'packs/customer-a'
-        }
-    )
-    Write-DevKitJson -Path $configPath -Value $config
-
-    $localSkillPath = Join-Path $testWorkspace '.agents/skills/workspace-local'
-    New-Item -ItemType Directory -Path $localSkillPath -Force | Out-Null
-    Write-DevKitText -Path (Join-Path $localSkillPath 'SKILL.md') -Content @'
----
-name: workspace-local
-description: 用于验证同步不会删除工作区自行维护的 Skill。
----
-
-# 工作区本地 Skill
-
-同步框架时必须保留。
-'@
-
-    & (Join-Path $devKitRoot 'scripts/Sync-DevKitAdapters.ps1') -WorkspacePath $testWorkspace
-
-    & (Join-Path $devKitRoot 'scripts/Test-DevWorkspace.ps1') -WorkspacePath $testWorkspace
-
-    foreach ($requiredWorkspaceFile in @('.devkit/devkit.lock.json', '.devkit/active-context.md')) {
-        if (-not (Test-Path -LiteralPath (Join-Path $testWorkspace $requiredWorkspaceFile) -PathType Leaf)) {
-            throw "Versioned workspace file missing: $requiredWorkspaceFile"
-        }
-    }
-    $activeContext = Get-Content -LiteralPath (Join-Path $testWorkspace '.devkit/active-context.md') -Raw
-    if ($activeContext -notmatch 'customer-a 1\.0\.0') {
-        throw 'Active context does not include the configured customer Extension.'
-    }
-
-    $expectedSkills = @(
-        'analyze-cross-repo-requirement',
-        'consume-openapi-contract',
-        'design-api-contract',
-        'develop-java-spring-mybatis',
-        'develop-vue-typescript-frontend',
-        'deliver-new-project',
-        'evolve-database-schema',
-        'implement-ui-from-figma',
-        'modernize-legacy-project',
-        'manage-frontend-i18n',
-        'optimize-data-access',
-        'review-and-verify-change',
-        'backend-domain',
-        'customer-a-delivery',
-        'workspace-local'
-    )
-    foreach ($skillName in $expectedSkills) {
-        $canonicalSkill = Join-Path $testWorkspace ".agents/skills/$skillName/SKILL.md"
-        $claudeSkillDirectory = Join-Path $testWorkspace ".claude/skills/$skillName"
-        $claudeSkill = Join-Path $claudeSkillDirectory 'SKILL.md'
-        if (-not (Test-Path -LiteralPath $canonicalSkill -PathType Leaf)) {
-            throw "Smoke canonical skill missing: $skillName"
-        }
-        $claudeSkillItem = Get-Item -LiteralPath $claudeSkillDirectory -Force
-        if (($claudeSkillItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0) {
-            throw "Smoke Claude skill is not a link: $skillName"
-        }
-        if ((Get-FileHash -LiteralPath $canonicalSkill).Hash -ne (Get-FileHash -LiteralPath $claudeSkill).Hash) {
-            throw "Smoke Claude skill does not match canonical content: $skillName"
-        }
-    }
-    foreach ($coreSkillName in $expectedSkills | Where-Object { $_ -notin @('backend-domain', 'customer-a-delivery', 'workspace-local') }) {
-        $coreSkillDirectory = Get-Item -LiteralPath (Join-Path $testWorkspace ".agents/skills/$coreSkillName") -Force
-        if (($coreSkillDirectory.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0) {
-            throw "Core Skill was copied instead of linked: $coreSkillName"
-        }
-    }
-    foreach ($resourcePath in @(
-        '.claude/skills/frontend-legacy-ui/SKILL.md',
-        '.codex/agents/backend-domain.toml',
-        '.claude/agents/frontend-ui.md'
-    )) {
-        if (-not (Test-Path -LiteralPath (Join-Path $testWorkspace $resourcePath) -PathType Leaf)) {
-            throw "Repository AI resource is not discoverable from workspace root: $resourcePath"
-        }
-    }
-    $adapterManifest = Get-Content -LiteralPath (Join-Path $testWorkspace '.devkit/adapter-manifest.json') -Raw | ConvertFrom-Json
-    if ([int]$adapterManifest.schemaVersion -ne 3 -or
-        @($adapterManifest.managedAdapters | Where-Object { $_.origin -eq 'repository:backend' }).Count -lt 2 -or
-        @($adapterManifest.managedAdapters | Where-Object { $_.origin -eq 'repository:frontend' }).Count -lt 2) {
-        throw 'Adapter manifest does not record linked backend and frontend AI resources.'
-    }
-
-    $nodeCommand = Get-Command 'node' -ErrorAction SilentlyContinue
-    if ($null -ne $nodeCommand) {
-        $openApiInspector = Join-Path $devKitRoot '.agents/skills/consume-openapi-contract/scripts/inspect-openapi.mjs'
-        $swaggerFixture = Join-Path $devKitRoot 'tests/fixtures/openapi/swagger2.json'
-        $openApiBefore = Join-Path $devKitRoot 'tests/fixtures/openapi/openapi32.json'
-        $openApiAfter = Join-Path $devKitRoot 'tests/fixtures/openapi/openapi32-next.json'
-
-        $swaggerSummaryText = (& $nodeCommand.Source $openApiInspector 'summary' '--input' $swaggerFixture 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0) {
-            throw "OpenAPI inspector Swagger smoke failed: $swaggerSummaryText"
-        }
-        $swaggerSummary = $swaggerSummaryText | ConvertFrom-Json
-        if ([string]$swaggerSummary.specification.version -ne '2.0' -or [int]$swaggerSummary.operationCount -ne 1) {
-            throw 'OpenAPI inspector did not recognize the Swagger 2.0 fixture.'
-        }
-
-        $openApiDiffText = (& $nodeCommand.Source $openApiInspector 'diff' '--before' $openApiBefore '--after' $openApiAfter 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0) {
-            throw "OpenAPI inspector diff smoke failed: $openApiDiffText"
-        }
-        $openApiDiff = $openApiDiffText | ConvertFrom-Json
-        if ([string]$openApiDiff.after.specification.version -ne '3.2.0' -or
-            [string]$openApiDiff.operations.added[0] -ne 'GET /pets/{id}') {
-            throw 'OpenAPI inspector did not report the expected OpenAPI 3.2 operation addition.'
-        }
-    }
-    else {
-        Write-Warning 'Node.js is unavailable; skipping optional OpenAPI inspector execution smoke.'
-    }
-
-    # 新默认流程：最小产物、无三次审批、状态不读取历史 passed。
-    & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') -WorkspacePath $testWorkspace -TaskId 'PLAN-001' -Title '计划驱动验证' -Track new-project -RequirementSource 'requirements/PLAN-001.md'
-    $planTask = Join-Path $testWorkspace '.agent-work/PLAN-001'
-    $planManifest = Get-DevKitTaskManifest $planTask
-    if ((Get-DevKitTaskWorkflow $planManifest) -ne 'plan-first' -or @($planManifest.approvals.PSObject.Properties).Count -ne 1) {
-        throw 'Default workflow should have only the human acceptance record.'
-    }
-    $expectedPlanFiles = @('task.json', 'WORKFLOW.md', 'PLAN.md', 'TEST-REPORT.md', 'ACCEPTANCE.md')
-    $actualPlanFiles = @(Get-ChildItem -LiteralPath $planTask -File | ForEach-Object { $_.Name })
-    if (@(Compare-Object $expectedPlanFiles $actualPlanFiles).Count -ne 0) {
-        throw 'Default task generated redundant or missing artifacts.'
-    }
-    function Assert-TaskActionFails {
-        param([scriptblock]$Action, [string]$Expected)
-        $failure = $null
-        try { & $Action } catch { $failure = $_.Exception.Message }
-        if ($null -eq $failure -or $failure -notmatch $Expected) {
-            throw "Expected failure '$Expected', received '$failure'."
-        }
-    }
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor implementation
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion } 'human acceptance'
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate spec -Status approved -ApprovedBy smoke-test } 'do not require'
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status approved -ApprovedBy smoke-test } 'decision scope'
-    $planText = "# 当前计划`n`n| 切片 | 结果 | 进展 |`n|---|---|---|`n| T-009 | 权限过滤 | 进行中 |`n`n下一步：核对边界。`n"
-    Write-DevKitText -Path (Join-Path $planTask 'PLAN.md') -Content $planText
-    $beforeEvidence = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
-    if (-not $beforeEvidence.Contains($planText)) { throw 'Status did not display the actual development plan.' }
-    $reportBefore = (Get-FileHash -LiteralPath (Join-Path $planTask 'TEST-REPORT.md')).Hash
-    & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001
-    if ((Get-FileHash -LiteralPath (Join-Path $planTask 'TEST-REPORT.md')).Hash -ne $reportBefore) {
-        throw 'Quality runner modified the human handoff summary.'
-    }
-    if (@(Get-ChildItem -LiteralPath (Join-Path $planTask 'evidence/quality-gates') -Filter REPORT.md -Recurse).Count -ne 1) {
-        throw 'Quality runner did not preserve the per-run report.'
-    }
-    $afterEvidence = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
-    if ($beforeEvidence -ne $afterEvidence) { throw 'Historical quality evidence changed the displayed task progress.' }
-    Write-DevKitText -Path (Join-Path $planTask 'evidence/quality-gates/unrelated/quality-summary.json') -Content '{"taskId":"OTHER-001","overallStatus":"passed"}'
-    Write-DevKitText -Path (Join-Path $planTask 'evidence/quality-gates/broken/quality-summary.json') -Content '{invalid'
-    $afterInvalid = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 6>&1 | Out-String)
-    if ($beforeEvidence -ne $afterInvalid) { throw 'Unrelated or broken historical evidence affected plan display.' }
-    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status approved -ApprovedBy smoke-test -Notes '模拟人工决定，仅用于临时夹具：PLAN-001/T-009；代码夹具版本 1；验证证据见 TEST-REPORT.md；不涉及真实业务验收。'
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion
-    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') -TaskPath $planTask -Gate acceptance -Status revoked -ApprovedBy smoke-test -Notes '模拟撤回：范围已变化，需要重新人工验证。'
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor completion } 'human acceptance'
-    Write-DevKitText -Path (Join-Path $planTask 'TEST-REPORT.md') -Content ''
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $planTask -ReadyFor verification } 'missing or empty'
-    $planManifest.workflow = 'unknown-workflow'
-    Write-DevKitJson -Path (Join-Path $planTask 'task.json') -Value $planManifest
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId PLAN-001 } 'Unsupported task workflow'
-
-    # 旧工作流保持原审批语义；状态展示不再推断完成阶段。
-    & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') `
-        -WorkspacePath $testWorkspace `
-        -TaskId 'NEW-001' `
-        -Title 'Smoke new project' -Workflow staged `
-        -Track 'new-project' `
-        -RequirementSource 'requirements/NEW-001.md'
-
-    $newTask = Join-Path $testWorkspace '.agent-work/NEW-001'
-    $newTaskManifest = Get-Content -LiteralPath (Join-Path $newTask 'task.json') -Raw | ConvertFrom-Json
-    if ([string]$newTaskManifest.deliveryFramework.version -ne [string](Get-Content -LiteralPath (Join-Path $devKitRoot 'devkit.manifest.json') -Raw | ConvertFrom-Json).version -or
-        [string]$newTaskManifest.deliveryFramework.profile.name -ne 'base' -or
-        [string]$newTaskManifest.deliveryFramework.extensions[0].name -ne 'customer-a') {
-        throw 'Task manifest does not record the locked framework, Profile, and Extension versions.'
-    }
-    $workflowPath = Join-Path $newTask 'WORKFLOW.md'
-    $workflowContent = Get-Content -LiteralPath $workflowPath -Raw
-    if ($workflowContent -match '\{\{[A-Z0-9_]+\}\}') {
-        throw 'New-project WORKFLOW.md contains unresolved template tokens.'
-    }
-    $initialStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($initialStatus -notmatch 'spec=pending' -or $initialStatus -notmatch '流程：staged') {
-        throw 'New-project initial status did not identify the requirement/specification stage.'
-    }
-    if ($initialStatus -match 'pwsh\s+"?\./[A-Za-z]:/') {
-        throw 'New-project status generated an invalid relative prefix before an absolute cross-drive path.'
-    }
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor implementation } 'Approval gate'
-    foreach ($gate in @('spec', 'design', 'plan')) {
-        & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
-            -TaskPath $newTask `
-            -Gate $gate `
-            -Status 'approved' `
-            -ApprovedBy 'smoke-test'
-    }
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor 'implementation'
-    $implementationStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($implementationStatus -notmatch 'plan=approved') {
-        throw 'New-project status did not advance to implementation after approvals.'
-    }
-    & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001'
-    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
-        -TaskPath $newTask `
-        -Gate 'acceptance' `
-        -Status 'approved' `
-        -ApprovedBy 'smoke-test'
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $newTask -ReadyFor 'completion'
-    $completedStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'NEW-001' 6>&1 | Out-String)
-    if ($completedStatus -notmatch '人工验收记录：approved') {
-        throw 'New-project status did not advance to completed after acceptance.'
-    }
-
-    & (Join-Path $devKitRoot 'scripts/Start-DevTask.ps1') `
-        -WorkspacePath $testWorkspace `
-        -TaskId 'LEGACY-001' `
-        -Title 'Smoke legacy modernization' -Workflow staged `
-        -Track 'legacy-modernization' `
-        -RequirementSource 'requirements/LEGACY-001.md'
-    $legacyTask = Join-Path $testWorkspace '.agent-work/LEGACY-001'
-    $oldManifest = Get-DevKitTaskManifest $legacyTask
-    $oldManifest.PSObject.Properties.Remove('workflow')
-    Write-DevKitJson -Path (Join-Path $legacyTask 'task.json') -Value $oldManifest
-    Assert-TaskActionFails { & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor implementation } 'Approval gate'
-    $legacyWorkflowContent = Get-Content -LiteralPath (Join-Path $legacyTask 'WORKFLOW.md') -Raw
-    if ($legacyWorkflowContent -match '\{\{[A-Z0-9_]+\}\}') {
-        throw 'Legacy WORKFLOW.md contains unresolved template tokens.'
-    }
-    $legacyStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyStatus -notmatch '流程：staged' -or $legacyStatus -notmatch 'spec=pending') {
-        throw 'Legacy initial status did not identify the isolated baseline and knowledge-extraction stage.'
-    }
-    if ($legacyStatus -match 'pwsh\s+"?\./[A-Za-z]:/') {
-        throw 'Legacy status generated an invalid relative prefix before an absolute cross-drive path.'
-    }
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor 'spec-review'
-    foreach ($artifact in @('LEGACY-BASELINE.md', 'LEGACY-KNOWLEDGE.md', 'TRANSFORMATION-BRIEF.md')) {
-        if (-not (Test-Path -LiteralPath (Join-Path $legacyTask $artifact))) {
-            throw "Legacy smoke artifact missing: $artifact"
-        }
-    }
-    foreach ($obsoleteArtifact in @('CHARACTERIZATION.md', 'MIGRATION-PLAN.md')) {
-        if (Test-Path -LiteralPath (Join-Path $legacyTask $obsoleteArtifact)) {
-            throw "Legacy smoke task still contains obsolete in-place migration artifact: $obsoleteArtifact"
-        }
-    }
-    foreach ($gate in @('spec', 'design', 'plan')) {
-        & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
-            -TaskPath $legacyTask `
-            -Gate $gate `
-            -Status 'approved' `
-            -ApprovedBy 'smoke-test'
-    }
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor 'implementation'
-    $legacyHandoffStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyHandoffStatus -notmatch 'plan=approved') {
-        throw 'Legacy status did not advance to new-project handoff asset preparation.'
-    }
-    & (Join-Path $devKitRoot 'scripts/Invoke-DevQualityGates.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001'
-    $legacyAcceptanceStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyAcceptanceStatus -ne $legacyHandoffStatus) {
-        throw 'Legacy status did not advance to transformation-package acceptance.'
-    }
-    & (Join-Path $devKitRoot 'scripts/Set-DevTaskApproval.ps1') `
-        -TaskPath $legacyTask `
-        -Gate 'acceptance' `
-        -Status 'approved' `
-        -ApprovedBy 'smoke-test'
-    & (Join-Path $devKitRoot 'scripts/Test-DevTask.ps1') -TaskPath $legacyTask -ReadyFor 'completion'
-    $legacyCompletedStatus = (& (Join-Path $devKitRoot 'scripts/Get-DevTaskStatus.ps1') -WorkspacePath $testWorkspace -TaskId 'LEGACY-001' 6>&1 | Out-String)
-    if ($legacyCompletedStatus -notmatch '人工验收记录：approved' -or $legacyCompletedStatus -notmatch '创建独立的 new-project 任务') {
-        throw 'Legacy completion did not hand off to the new-project workflow.'
-    }
-
-    Write-DevKitText -Path (Join-Path $extensionPath 'rules.md') -Content "# customer-a Extension`n`n同版本内容变更锁定测试。`n"
-    $workspaceRejectedDrift = $false
-    try {
-        & (Join-Path $devKitRoot 'scripts/Test-DevWorkspace.ps1') -WorkspacePath $testWorkspace
-    }
-    catch {
-        $workspaceRejectedDrift = $true
-    }
-    if (-not $workspaceRejectedDrift) {
-        throw 'Workspace validation did not reject same-version Extension content drift.'
-    }
-    $syncRejectedDrift = $false
-    try {
-        & (Join-Path $devKitRoot 'scripts/Sync-DevKitAdapters.ps1') -WorkspacePath $testWorkspace
-    }
-    catch {
-        $syncRejectedDrift = $true
-    }
-    if (-not $syncRejectedDrift) {
-        throw 'Synchronization did not require explicit acceptance for same-version source changes.'
-    }
-    & (Join-Path $devKitRoot 'scripts/Sync-DevKitAdapters.ps1') -WorkspacePath $testWorkspace -AcceptSourceChanges
-    & (Join-Path $devKitRoot 'scripts/Test-DevWorkspace.ps1') -WorkspacePath $testWorkspace
-    if (-not (Test-Path -LiteralPath (Join-Path $testWorkspace '.agents/skills/workspace-local/SKILL.md') -PathType Leaf)) {
-        throw 'Framework re-synchronization removed the workspace-local Skill.'
-    }
-
-    Write-Host 'Smoke tests passed.'
+    $node = Get-Command node -ErrorAction Stop
+    $inspector = Join-Path $kitRoot '.agents/skills/aidev-consume-openapi-contract/scripts/inspect-openapi.mjs'
+    $fixtures = Join-Path $kitRoot 'tests/fixtures/openapi'
+    $summaryText = & $node.Source $inspector summary --input (Join-Path $fixtures 'swagger2.json')
+    Assert-True ($LASTEXITCODE -eq 0) 'Swagger inspector execution failed.'
+    $summary = $summaryText | ConvertFrom-Json
+    Assert-True ($summary.specification.version -eq '2.0' -and $summary.operationCount -eq 1) 'Swagger summary changed.'
+    $diffText = & $node.Source $inspector diff --before (Join-Path $fixtures 'openapi32.json') --after (Join-Path $fixtures 'openapi32-next.json')
+    Assert-True ($LASTEXITCODE -eq 0) 'OpenAPI diff execution failed.'
+    $diff = $diffText | ConvertFrom-Json
+    Assert-True ($diff.after.specification.version -eq '3.2.0' -and $diff.operations.added[0] -eq 'GET /pets/{id}') 'OpenAPI difference was not detected.'
+    Write-Host 'Smoke passed: tool modes, repeat install, WhatIf, conflicts, preserved custom files, redirected paths and OpenAPI fixtures.'
 }
 finally {
-    $resolvedWorkspace = [System.IO.Path]::GetFullPath($testWorkspace)
-    $tempPrefix = $tempRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
-    if ($resolvedWorkspace.StartsWith($tempPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and $resolvedWorkspace -ne $tempRoot -and (Test-Path -LiteralPath $resolvedWorkspace)) {
-        Remove-Item -LiteralPath $resolvedWorkspace -Recurse -Force
+    # Remove only links created by this test before deleting its own temporary tree.
+    foreach ($link in $links) {
+        $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            if (-not $item.FullName.StartsWith($testRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe test link cleanup.' }
+            Remove-Item -LiteralPath $item.FullName -Force
+        }
     }
+    $resolvedRoot = [IO.Path]::GetFullPath($testRoot)
+    $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+    if (-not $resolvedRoot.StartsWith($tempPrefix, [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($resolvedRoot) -notmatch '^devkit-smoke-[0-9a-f]{32}$') { throw 'Unsafe test cleanup path.' }
+    Remove-Item -LiteralPath $resolvedRoot -Recurse -Force
 }

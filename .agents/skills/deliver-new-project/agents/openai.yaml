@@ -1,4 +1,0 @@
-interface:
-  display_name: "新项目交付"
-  short_description: "通过明确审批门和纵向切片稳定交付全新项目与模块"
-  default_prompt: "使用 $deliver-new-project 按当前审批阶段继续交付这个新项目。"

@@ -1,4 +1,0 @@
-interface:
-  display_name: "老项目知识转化"
-  short_description: "从老项目副本提炼知识、重构建议和新项目输入包"
-  default_prompt: "使用 $modernize-legacy-project 分析这个老项目副本，形成知识资产、重构建议和新项目转化包。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Java Spring MyBatis 开发"
+  short_description: "按项目约定实现安全、可测试、可验证的 Java 后端切片"
+  default_prompt: "使用 $aidev-develop-java-spring-mybatis 实现已批准的 Java 后端纵向切片。"

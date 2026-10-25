@@ -3,3 +3,4 @@
 .claude/agent-memory-local/
 *.tmp
 /.idea/
+/AGENTS.local.md

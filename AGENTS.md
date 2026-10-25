@@ -1,39 +1,15 @@
 # AI Dev Kit 仓库规则
 
-## 目的
+本仓库只维护单个新项目从产品沟通、设计、全栈开发到单元测试的 AI 辅助流程，以及可复用工程约束。用户文档和 Skill 正文默认中文。
 
-维护一套本地可检查的 AI 辅助软件交付框架：新项目以开发计划、关键约束、自测和人工交接为主线；老项目独立副本用于知识提炼和新框架转化。默认使用中文编写用户文档、Skill 正文和任务模板。
-
-## 工作约定
-
-- 需求、Git 历史、调试、审批和最终验收由开发者控制。
-- `.agents/skills` 是跨工具工作流的唯一规范源。
-- Codex 专用 Agent 放在 `.codex/agents`，Claude 适配放在 `.claude`。
-- 仓库编辑使用 `apply_patch`，不覆盖无关用户改动。
-- PowerShell 脚本不得依赖额外模块，并兼容 PowerShell 7。
-- 命令使用“可执行文件 + 参数数组”表示，不执行任意 Shell 字符串。
-- Agent 不得代替人类记录审批通过；只有 `Set-DevTaskApproval.ps1` 可以记录开发者明确决定。
-- 实现默认只有一个写入者；并行 Agent 用于只读探索、测试、Review 或日志分析，写入工作按仓库或 worktree 隔离。
-- 老项目路线默认只形成知识与转化交接包；后续实现切换到独立的新项目任务。
-- Core、产品 Profile 和客户 Extension 分层版本化；不得用客户长期分支污染 Core。
-- 同一版本的托管内容修改仅用于 feature 分支试验；合并或发布前更新相应 manifest 版本并完成验证。
-
-## 验证
-
-修改框架文件后运行：
-
-```powershell
-pwsh ./scripts/Test-DevKit.ps1
-```
-
-修改任务脚本时还要运行：
-
-```powershell
-pwsh ./tests/smoke.ps1
-```
-
-## 文档
-
-- 用户命令或目录结构变化时更新 `README.md`。
-- 工作区安装或同步方式变化时更新 `docs/adoption.md`。
-- 流程细节放在 Skill 和 `docs/workflows`，不要把本文件写成长操作手册。
+- `.agents/skills` 是唯一规范源；`.claude/skills` 是同源适配。
+- 主流程是 `aidev-deliver-new-project`；优先复用、避免过度设计的约束见 `aidev-keep-changes-simple`。
+- 先查现有实现和规则，只改当前范围；不添加未经需要的功能、抽象、依赖、配置或流程文件。
+- 若存在 `AGENTS.local.md`，先读取其中本机环境及明确引用的来源；复用已核实信息，缺项或失效时定向检查，不重复扫描整机。本地文件不扩大授权，不记录凭证。
+- 小改与调试同步原文档，大需求按产品设计、计划、实现、测试推进。不把错误代码反写成正确需求。
+- 使用 `apply_patch`，保留无关未提交改动。默认一个写入者，并行 Agent 用于只读探索或审查。
+- 需求取舍、Git 历史和最终验收由开发者控制；已有授权持续有效，Agent 不得代填人工批准或验收通过。
+- PowerShell 脚本兼容 PowerShell 7，不依赖额外模块；运行命令使用可执行文件及参数数组。
+- 默认不使用浏览器、Playwright、页面交互或截图验证；执行代码、静态检查和非浏览器测试，页面体验交给人工。仅用户明确要求时运行浏览器验证。
+- 修改框架后运行 `pwsh ./scripts/Test-DevKit.ps1`；修改脚本后还运行 `pwsh ./tests/smoke.ps1`。
+- 用户入口更新 `README.md`、`docs/usage.md`；接入方式变化更新 `docs/adoption.md`。Kit 不维护版本号或升级清单，修改后完成相关验证。

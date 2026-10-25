@@ -1,0 +1,4 @@
+interface:
+  display_name: "数据访问优化"
+  short_description: "用可复现证据消除 N+1、循环查库和分页查询风险"
+  default_prompt: "使用 $aidev-optimize-data-access 诊断并优化当前数据访问路径。"

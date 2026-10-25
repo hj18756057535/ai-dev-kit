@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品交互设计"
+  short_description: "将当前需求转成用户流程、页面行为与可交接的人工验收场景"
+  default_prompt: "使用 $aidev-design-product-experience 在现有需求和设计基础上明确页面行为、状态与人工验收条件。"

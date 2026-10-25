@@ -1,0 +1,4 @@
+interface:
+  display_name: "API 契约设计"
+  short_description: "设计稳定、兼容、可测试并可供前后端共同审阅的服务契约"
+  default_prompt: "使用 $aidev-design-api-contract 定义并审查当前功能的 API 和消费者契约。"
