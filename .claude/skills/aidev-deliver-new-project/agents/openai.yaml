@@ -1,4 +1,4 @@
 interface:
   display_name: "新项目开发"
   short_description: "在单个新项目中连接产品沟通与设计、开发计划、全栈实现和单元测试"
-  default_prompt: "使用 $aidev-deliver-new-project 从当前产品需求和现有代码继续设计、开发及单元测试，复用原文档并避免过度设计。"
+  default_prompt: "使用 $aidev-deliver-new-project 从当前需求和代码继续设计、开发及单元测试，按实现状态修订本轮文档或建立关联前序的变更说明，避免过度设计。"

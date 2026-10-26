@@ -34,6 +34,7 @@ try {
     & $installer -ProjectPath $both
     $productTemplate = Join-Path $both '.agents/skills/aidev-deliver-new-project/assets/PRODUCT.md'
     Assert-True (Test-Path -LiteralPath $productTemplate) 'Project did not receive the product template.'
+    Assert-True (Test-Path -LiteralPath (Join-Path $both '.agents/skills/aidev-deliver-new-project/assets/DESIGN.md')) 'Project did not receive the corresponding development design template.'
     Assert-True (Test-Path -LiteralPath (Join-Path $both 'AGENTS.local.example.md')) 'Local environment example was not installed.'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $both 'docs'))) 'Initialization should not generate empty product documents.'
     $adapter = Get-Item -LiteralPath (Join-Path $both '.claude/skills/aidev-deliver-new-project') -Force

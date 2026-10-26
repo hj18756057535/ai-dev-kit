@@ -8,7 +8,8 @@ $required = @('README.md', 'AGENTS.md', 'CLAUDE.md',
     'docs/usage.md', 'docs/adoption.md', 'templates/AGENTS.md', 'templates/CLAUDE.md', 'templates/AGENTS.local.example.md',
     'scripts/Initialize-Project.ps1', 'tests/smoke.ps1',
     '.agents/skills/aidev-deliver-new-project/SKILL.md', '.agents/skills/aidev-keep-changes-simple/SKILL.md',
-    '.agents/skills/aidev-deliver-new-project/assets/PRODUCT.md', '.agents/skills/aidev-deliver-new-project/assets/PLAN.md')
+    '.agents/skills/aidev-deliver-new-project/assets/PRODUCT.md', '.agents/skills/aidev-deliver-new-project/assets/DESIGN.md',
+    '.agents/skills/aidev-deliver-new-project/assets/PLAN.md')
 foreach ($relative in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $kitRoot $relative) -PathType Leaf)) {
         $problems.Add("Missing file: $relative")
