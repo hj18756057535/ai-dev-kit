@@ -101,5 +101,5 @@ if ($PSCmdlet.ShouldProcess($projectRoot, "Install $($pending.Count) new files a
         $null = New-Item -ItemType $linkType -Path $adapter.Path -Target $adapter.Target
     }
     Write-Host "Installed $($pending.Count) new files in $projectRoot. Existing identical files were reused."
-    Write-Host 'Start with aidev-deliver-new-project; product documents are created only when needed.'
+    Write-Host 'Start with aidev-manage-development; product documents are created only when needed.'
 }

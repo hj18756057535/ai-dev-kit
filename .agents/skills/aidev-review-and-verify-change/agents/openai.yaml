@@ -1,4 +1,0 @@
-interface:
-  display_name: "独立 Review 与验证"
-  short_description: "独立审查实际改动并收集可复现、可供人工验收的交付证据"
-  default_prompt: "使用 $aidev-review-and-verify-change 独立审查并验证当前任务的实际改动。"

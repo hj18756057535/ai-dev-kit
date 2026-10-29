@@ -1,0 +1,4 @@
+interface:
+  display_name: "Java 后端开发"
+  short_description: "在项目既有 Java Spring 架构中完成后端实现、调试与定向代码验证"
+  default_prompt: "使用 $aidev-develop-java-backend 按当前需求和项目约定实现或修复 Java 后端功能，复用已有能力并运行相关代码测试。"

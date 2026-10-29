@@ -1,4 +1,0 @@
-interface:
-  display_name: "Vue TypeScript 前端开发"
-  short_description: "按已批准契约交付现代化 Vue TypeScript 前端纵向切片"
-  default_prompt: "使用 $aidev-develop-vue-typescript-frontend 实现这个已批准的 Vue TypeScript 前端切片。"

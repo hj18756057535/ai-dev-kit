@@ -1,6 +1,6 @@
 ---
 name: aidev-evolve-database-schema
-description: 为新项目或现有系统设计、实现或审查数据库 Schema 变化。用于表、字段、约束、索引、迁移、ORM/Mapper 元数据、回填、兼容窗口、发布顺序、回滚和数据验证。破坏性或不可逆变化前必须获得明确批准，并遵循仓库迁移工具和所有权规则。
+description: 设计初始数据库结构或演进已有表、字段、约束、索引及迁移，保持模型、SQL 与文档一致。用于 Schema 设计与变更；纯查询优化使用 aidev-optimize-data-access，破坏性或不可逆操作前须明确批准。
 ---
 
 # 数据库 Schema 演进

@@ -1,4 +1,4 @@
 interface:
-  display_name: "数据库 Schema 演进"
-  short_description: "设计兼容、可验证、可发布并明确回滚边界的数据库变化"
+  display_name: "数据库结构与迁移"
+  short_description: "处理初始表结构与已有数据库迁移，保持模型、SQL、约束和文档一致"
   default_prompt: "使用 $aidev-evolve-database-schema 设计并验证当前数据库 Schema 变化。"

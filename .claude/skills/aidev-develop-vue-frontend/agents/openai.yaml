@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vue 前端开发"
+  short_description: "依照现有设计和接口契约完成 Vue 前端实现、调试、类型检查与测试"
+  default_prompt: "使用 $aidev-develop-vue-frontend 按当前需求、设计和接口契约实现或修复 Vue 页面，完成相关代码检查并交接人工页面验证。"

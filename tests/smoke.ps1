@@ -32,13 +32,13 @@ try {
     $null = New-Item -ItemType Directory -Path (Join-Path $both '.claude/skills/other-tool')
     Set-Content -LiteralPath (Join-Path $both '.claude/skills/other-tool/rule.md') -Value 'other tool rules' -Encoding utf8
     & $installer -ProjectPath $both
-    $productTemplate = Join-Path $both '.agents/skills/aidev-deliver-new-project/assets/PRODUCT.md'
+    $productTemplate = Join-Path $both '.agents/skills/aidev-manage-development/assets/PRODUCT.md'
     Assert-True (Test-Path -LiteralPath $productTemplate) 'Project did not receive the product template.'
-    Assert-True (Test-Path -LiteralPath (Join-Path $both '.agents/skills/aidev-deliver-new-project/assets/DESIGN.md')) 'Project did not receive the corresponding development design template.'
+    Assert-True (Test-Path -LiteralPath (Join-Path $both '.agents/skills/aidev-manage-development/assets/DESIGN.md')) 'Project did not receive the corresponding development design template.'
     Assert-True (Test-Path -LiteralPath (Join-Path $both 'AGENTS.local.example.md')) 'Local environment example was not installed.'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $both 'docs'))) 'Initialization should not generate empty product documents.'
-    $adapter = Get-Item -LiteralPath (Join-Path $both '.claude/skills/aidev-deliver-new-project') -Force
-    Assert-True ($adapter.ResolveLinkTarget($true).FullName -eq (Join-Path $both '.agents/skills/aidev-deliver-new-project')) 'Claude does not resolve to project canonical skills.'
+    $adapter = Get-Item -LiteralPath (Join-Path $both '.claude/skills/aidev-manage-development') -Force
+    Assert-True ($adapter.ResolveLinkTarget($true).FullName -eq (Join-Path $both '.agents/skills/aidev-manage-development')) 'Claude does not resolve to project canonical skills.'
     Assert-True ((Get-Content -LiteralPath (Join-Path $both '.claude/skills/other-tool/rule.md') -Raw -Encoding utf8).Trim() -eq 'other tool rules') 'Unrelated Claude skill was changed.'
     $before = (Get-FileHash -LiteralPath $productTemplate).Hash
     $writeTime = (Get-Item -LiteralPath $productTemplate).LastWriteTimeUtc

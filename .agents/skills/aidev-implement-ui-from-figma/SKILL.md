@@ -1,6 +1,6 @@
 ---
 name: aidev-implement-ui-from-figma
-description: 从 Figma 设计节点、变量、组件映射、资源和截图中提取可追溯设计证据，并实现或审查前端界面。用于 Figma-to-code、设计还原、设计系统映射和视觉验收；普通无设计稿的前端开发使用 aidev-develop-vue-typescript-frontend。
+description: 根据指定 Figma 节点、组件和资源还原前端界面，核对设计与实现差异。仅在有 Figma 设计来源时使用；普通页面编码使用 aidev-develop-vue-frontend，实际浏览器视觉验证需用户明确要求。
 ---
 
 # Figma UI 实现
@@ -25,6 +25,6 @@ description: 从 Figma 设计节点、变量、组件映射、资源和截图中
 
 1. 先复用仓库组件和令牌，再扩展现有变体；只有任务范围需要且职责确实不同时新增基础组件或令牌。
 2. 将 Figma 的绝对坐标解释为布局证据，而不是机械生成绝对定位。使用设计表达的 Auto Layout、约束和目标断点实现可维护的响应式结构。
-3. Vue 3 + TypeScript 实现同时使用 `$aidev-develop-vue-typescript-frontend`；项目有国际化要求时，用户文案和本地化布局使用 `$aidev-manage-frontend-i18n`。
+3. Vue 3 + TypeScript 实现同时使用 `$aidev-develop-vue-frontend`；项目有国际化要求时，用户文案和本地化布局使用 `$aidev-manage-frontend-i18n`。
 4. 默认交接人工视觉验证，给出与设计一致的视口、主题、locale、数据及状态，列明层级、间距、排版、资源和交互检查点。只有用户明确要求时 Agent 才运行浏览器/截图验证；取用原设计截图不代表已验证实现页面。
-5. 视觉相似不能替代可访问性、权限、错误处理、浏览器行为和自动化质量门。完成后交接实际证据和未验证项，专项审查按需使用 $aidev-review-and-verify-change。
+5. 视觉相似不能替代可访问性、权限、错误处理、浏览器行为和自动化质量门。完成后交接实际证据和未验证项，专项审查按需使用 $aidev-review-changes。

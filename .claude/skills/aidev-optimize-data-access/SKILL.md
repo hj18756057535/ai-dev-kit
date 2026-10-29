@@ -1,6 +1,6 @@
 ---
 name: aidev-optimize-data-access
-description: 诊断、实现或审查应用代码和 SQL 的数据访问性能与正确性。用于 N+1、循环查询、批量加载、分页组装、Join、集合映射、执行计划、大结果集、重复键、LIKE/动态过滤和性能回归。必须保留授权和可观察行为；索引或 Schema 变化使用 aidev-evolve-database-schema。
+description: 根据实际查询与代码证据处理 N+1、批量加载、分页、Join 和集合组装的性能及正确性。用于数据访问诊断与优化，不做无证据的通用调优；新增索引或 Schema 变化使用 aidev-evolve-database-schema。
 ---
 
 # 数据访问优化
