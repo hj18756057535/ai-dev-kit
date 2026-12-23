@@ -1,4 +1,4 @@
 interface:
   display_name: "复用优先，保持简单"
-  short_description: "优先复用现有代码，限制修改范围，消除无用抽象与未要求的功能"
-  default_prompt: "使用 $aidev-keep-changes-simple 检查并简化本次变更，优先复用已有能力，不增加未经需要的功能、抽象或文档。"
+  short_description: "按复用顺序完成最小完整改动，保留可读性与必要验证，交付回复简明可核验"
+  default_prompt: "使用 $aidev-keep-changes-simple 按已有实现、标准库或平台、已装依赖的顺序选择方案，补齐真实影响范围，保留可读性与必要验证，并简明交付结果。"
