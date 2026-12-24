@@ -1,0 +1,1405 @@
+/* FII Reusable Slide Components */
+
+/* ---------- Grid Helpers ---------- */
+.slidev-layout .fii-cols {
+  display: grid;
+  gap: 22px;
+}
+.slidev-layout .fii-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.slidev-layout .fii-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.slidev-layout .fii-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.slidev-layout .fii-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- 1. Left-Bar Accent Cards ---------- */
+.slidev-layout .fii-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 42px 18px 34px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(29, 44, 94, 0.05);
+}
+
+.slidev-layout .fii-card::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 20px;
+  bottom: 20px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-card h3 {
+  margin-bottom: 10px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-card p {
+  font-size: 20px;
+  line-height: 1.48;
+  color: #555555;
+}
+
+.slidev-layout .fii-card .fii-card-meta {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-card.compact {
+  padding: 16px 24px 14px 30px;
+}
+
+.slidev-layout .fii-card.compact::before {
+  left: 14px;
+  top: 16px;
+  bottom: 16px;
+}
+
+.slidev-layout .fii-card.compact h3 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.slidev-layout .fii-card.compact p {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.slidev-layout .fii-card.compact .fii-card-meta {
+  padding-top: 8px;
+  font-size: 17px;
+}
+
+/* ---------- 2. Band / Callout Strip ---------- */
+.slidev-layout .fii-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  background: var(--fii-accent-soft);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fii-accent-text);
+}
+
+.slidev-layout .fii-band.tone-blue {
+  background: #e8effc;
+  color: var(--fii-blue);
+}
+
+.slidev-layout .fii-band.tone-teal {
+  background: #e4f4f6;
+  color: var(--fii-teal);
+}
+
+.slidev-layout .fii-band b {
+  margin-right: 6px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.slidev-layout .fii-band .chip {
+  padding: 5px 22px;
+  border-radius: 18px;
+  background: #ffffff;
+  font-size: 19.5px;
+  font-weight: 500;
+  color: inherit;
+  text-align: center;
+}
+
+/* ---------- 3. App <-> Tech Mapping ---------- */
+.slidev-layout .fii-app-map {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100%;
+}
+
+.slidev-layout .fii-app-head,
+.slidev-layout .fii-app-row {
+  display: grid;
+  grid-template-columns: 640px minmax(0, 1fr);
+  column-gap: 60px;
+}
+
+.slidev-layout .fii-app-head b {
+  padding: 0 6px 8px;
+  border-bottom: 3px solid var(--fii-blue);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-app-head b + b {
+  border-bottom-color: var(--fii-teal);
+}
+
+.slidev-layout .fii-app-box {
+  position: relative;
+  padding: 20px 24px 20px 38px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(29, 44, 94, 0.06);
+}
+
+.slidev-layout .fii-app-box::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 20px;
+  bottom: 20px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-app-box h3 {
+  font-size: 29px;
+  font-weight: 800;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-app-box p {
+  margin-top: 6px;
+  font-size: 22px;
+  color: #555555;
+}
+
+.slidev-layout .fii-tech-box {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .fii-tech-box::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -50px;
+  width: 36px;
+  height: 2px;
+  background: #9db3dc;
+}
+
+.slidev-layout .fii-tech-box::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -16px;
+  width: 12px;
+  height: 16px;
+  background: #9db3dc;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.slidev-layout .fii-tech-box span {
+  padding: 7px 17px;
+  border: 1px solid #c9d6ef;
+  border-radius: 22px;
+  background: #ffffff;
+  font-size: 22px;
+  color: var(--fii-navy);
+}
+
+/* ---------- 4. Problem -> Solution Columns ---------- */
+.slidev-layout .fii-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  height: 100%;
+}
+
+.slidev-layout .fii-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .fii-group-pill {
+  align-self: flex-start;
+  padding: 6px 48px 6px 26px;
+  border-radius: 24px;
+  background: var(--accent, var(--fii-blue));
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.slidev-layout .fii-pcard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 32px 16px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.slidev-layout .fii-pcard b {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--fii-dark);
+}
+
+.slidev-layout .fii-pcard p {
+  margin: 6px 0 12px;
+  font-size: 20px;
+  color: #666666;
+}
+
+.slidev-layout .fii-pcard em {
+  margin-top: auto;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #e8effc;
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--fii-blue);
+}
+
+.slidev-layout .fii-pcard em::before {
+  content: "→ ";
+}
+
+.slidev-layout .body.fill .fii-group {
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.slidev-layout .body.fill .fii-group-pill {
+  padding: 5px 32px 5px 22px;
+  font-size: 24px;
+}
+
+.slidev-layout .body.fill .fii-pcard {
+  padding: 11px 18px;
+}
+
+.slidev-layout .body.fill .fii-pcard b {
+  font-size: 23px;
+}
+
+.slidev-layout .body.fill .fii-pcard p {
+  margin: 4px 0 8px;
+  font-size: 19px;
+  line-height: 1.38;
+}
+
+.slidev-layout .body.fill .fii-pcard em {
+  padding: 6px 12px;
+  font-size: 19.5px;
+}
+
+.slidev-layout .fii-groups.cols-4 {
+  gap: 16px;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-group {
+  gap: 10px;
+  padding: 14px;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-group-pill {
+  padding: 5px 38px 5px 20px;
+  font-size: 21px;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-pcard {
+  padding: 11px 24px 11px 16px;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-pcard b {
+  font-size: 21px;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-pcard p {
+  margin: 4px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.38;
+}
+
+.slidev-layout .fii-groups.cols-4 .fii-pcard em {
+  padding: 6px 11px;
+  font-size: 17.5px;
+}
+
+.slidev-layout .fii-group.c-navy .fii-pcard em {
+  background: #e9edf5;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-group.c-teal .fii-pcard em {
+  background: #e4f4f6;
+  color: var(--fii-teal);
+}
+
+.slidev-layout .fii-group.c-purple .fii-pcard em {
+  background: #efeafb;
+  color: var(--fii-accent-text);
+}
+
+/* ---------- 5. Layered Architecture Diagram ---------- */
+.slidev-layout .fii-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.slidev-layout .fii-arch-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 14px;
+  flex: 1;
+}
+
+.slidev-layout .fii-arch-top.no-side {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.slidev-layout .fii-arch-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slidev-layout .fii-arch-layer {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--fii-border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.slidev-layout .fii-arch-layer > b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: var(--fii-navy);
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.slidev-layout .fii-arch-layer.tone-core > b { background: var(--fii-blue); }
+.slidev-layout .fii-arch-layer.tone-teal > b { background: var(--fii-teal); }
+.slidev-layout .fii-arch-layer.tone-biz > b { background: #3b4f80; }
+.slidev-layout .fii-arch-layer.tone-infra > b { background: #536687; }
+
+.slidev-layout .fii-arch-layer .chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 8px 10px;
+  padding: 10px 14px;
+}
+
+.slidev-layout .fii-arch-layer .chips span {
+  padding: 6px 22px;
+  border-radius: 8px;
+  background: #eef3fd;
+  font-size: 19px;
+  color: var(--fii-navy);
+  text-align: center;
+}
+
+.slidev-layout .fii-arch-layer.tone-infra .chips span {
+  background: #f1f4f9;
+}
+
+.slidev-layout .fii-arch-layer .chips span.hi {
+  padding: 6px 28px;
+  background: var(--fii-blue);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.slidev-layout .fii-arch-side {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--fii-border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.slidev-layout .fii-arch-side > b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px;
+  background: var(--fii-navy);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.slidev-layout .fii-arch-side > b small {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #c9d4ee;
+}
+
+.slidev-layout .fii-arch-side ul {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 10px 18px;
+}
+
+.slidev-layout .fii-arch-side li {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-arch-side li small {
+  display: block;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--fii-muted);
+}
+
+/* ---------- 6. Two-Panel Capability Matrix ---------- */
+.slidev-layout .fii-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  height: 100%;
+}
+
+.slidev-layout .fii-panel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .fii-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 2px 6px 4px;
+}
+
+.slidev-layout .fii-panel-head b {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-panel-head span {
+  font-size: 19px;
+  color: var(--fii-grey);
+  text-align: right;
+}
+
+.slidev-layout .fii-cap-row {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: center;
+  align-content: center;
+  padding: 8px 56px 8px 34px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.slidev-layout .fii-cap-row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  bottom: 15px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-cap-row h3 {
+  grid-row: 1 / 3;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-cap-row p {
+  font-size: 19px;
+  line-height: 1.44;
+  color: #444444;
+}
+
+.slidev-layout .fii-cap-row .how {
+  font-weight: 600;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-cap-row .how::before {
+  content: "→ ";
+}
+
+/* ---------- 7. Horizontal Step Flow ---------- */
+.slidev-layout .fii-flow-head {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
+}
+
+.slidev-layout .fii-flow-head b {
+  font-size: 31px;
+  font-weight: 800;
+  color: var(--accent, var(--fii-teal));
+}
+
+.slidev-layout .fii-flow-head span {
+  font-size: 23px;
+  color: var(--fii-grey);
+}
+
+.slidev-layout .fii-flow-head.compact b {
+  font-size: 27px;
+}
+
+.slidev-layout .fii-flow-head.compact span {
+  font-size: 20px;
+}
+
+.slidev-layout .fii-flow {
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 6), minmax(0, 1fr));
+  gap: 30px;
+  flex: 1.25;
+}
+
+.slidev-layout .fii-flow.compact {
+  flex: 1;
+  gap: 26px;
+}
+
+.slidev-layout .fii-flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step {
+  padding: 14px 16px 13px;
+}
+
+.slidev-layout .fii-flow-step::after {
+  content: "→";
+  position: absolute;
+  top: 42%;
+  right: -25px;
+  font-size: 26px;
+  color: #8fa4c8;
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step::after {
+  right: -23px;
+  font-size: 24px;
+}
+
+.slidev-layout .fii-flow-step:last-child::after {
+  content: none;
+}
+
+.slidev-layout .fii-flow-step em {
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent, var(--fii-blue));
+  color: #ffffff;
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 38px;
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step em {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  line-height: 32px;
+}
+
+.slidev-layout .fii-flow-step h3 {
+  margin: 10px 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step h3 {
+  margin: 8px 0 6px;
+  font-size: 22px;
+}
+
+.slidev-layout .fii-flow-step p {
+  flex: 1;
+  margin-bottom: 12px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: #555555;
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step p {
+  margin-bottom: 8px;
+  font-size: 18px;
+  line-height: 1.42;
+}
+
+.slidev-layout .fii-flow-step i {
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #e3ecfc;
+  color: var(--accent, var(--fii-blue));
+  font-style: normal;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.slidev-layout .fii-flow.compact .fii-flow-step i {
+  padding: 3px 12px;
+  font-size: 16.5px;
+}
+
+/* ---------- 8. Gantt / Monthly Schedule ---------- */
+.slidev-layout .fii-gantt {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.slidev-layout .fii-g-row {
+  display: grid;
+  grid-template-columns: 196px repeat(var(--gantt-cols, 12), minmax(0, 1fr));
+  min-height: 82px;
+  border-bottom: 1px solid #e3e9f3;
+}
+
+.slidev-layout .fii-g-row > * {
+  grid-row: 1;
+}
+
+.slidev-layout .fii-g-head {
+  min-height: 0;
+  border-bottom: 3px solid var(--fii-head);
+  color: var(--fii-navy);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.slidev-layout .fii-g-head span {
+  padding: 10px 0 8px;
+  text-align: center;
+}
+
+.slidev-layout .fii-g-label {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-g-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 11px 3px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.slidev-layout .fii-g-bar.b1 { background: var(--fii-head); }
+.slidev-layout .fii-g-bar.b2 { background: var(--fii-teal); }
+.slidev-layout .fii-g-bar.b3 { background: #4a6fc1; }
+.slidev-layout .fii-g-bar.b4 { background: var(--fii-purple); }
+.slidev-layout .fii-g-bar.key { background: var(--fii-navy); font-weight: 800; }
+.slidev-layout .fii-g-bar.soft { background: #eef2f8; color: var(--fii-muted); font-weight: 400; }
+.slidev-layout .fii-g-bar.new { border: 2px dashed var(--fii-purple); background: #f6f3fd; color: var(--fii-accent-text); }
+
+.slidev-layout .fii-g-ms {
+  min-height: 90px;
+  border-bottom: none;
+  background: #fafbfe;
+}
+
+.slidev-layout .fii-gantt.compact .fii-g-row {
+  min-height: 66px;
+}
+
+.slidev-layout .fii-gantt.compact .fii-g-head {
+  min-height: 0;
+}
+
+.slidev-layout .fii-gantt.compact .fii-g-ms {
+  min-height: 82px;
+}
+
+.slidev-layout .fii-gantt.compact .fii-g-bar {
+  margin: 7px 3px;
+  font-size: 17px;
+}
+
+.slidev-layout .fii-gantt.compact .fii-g-label {
+  font-size: 19px;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-row {
+  grid-template-columns: 214px repeat(var(--gantt-cols, 12), minmax(0, 1fr));
+  min-height: 64px;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-head {
+  min-height: 0;
+  font-size: 20px;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-head span {
+  padding: 7px 0 6px;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-label {
+  padding: 0 14px;
+  font-size: 17.5px;
+  line-height: 1.24;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-bar {
+  margin: 6px 3px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  font-size: 16.5px;
+  line-height: 1.2;
+}
+
+.slidev-layout .fii-gantt.dense .fii-g-ms {
+  min-height: 82px;
+}
+
+.slidev-layout .fii-gantt.dense .fii-ms {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.slidev-layout .fii-gantt.dense .fii-ms i {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.slidev-layout .fii-ms {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-ms i {
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--fii-purple);
+}
+
+/* ---------- 9. KPI Metric Cards ---------- */
+.slidev-layout .fii-kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--kpi-cols, 4), minmax(0, 1fr));
+  gap: 22px;
+}
+
+.slidev-layout .fii-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: #ffffff;
+  border-top: 5px solid var(--accent, var(--fii-blue));
+  box-shadow: 0 2px 10px rgba(29, 44, 94, 0.05);
+}
+
+.slidev-layout .fii-kpi .kpi-val {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-kpi .kpi-val small {
+  margin-left: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fii-grey);
+}
+
+.slidev-layout .fii-kpi .kpi-label {
+  margin-top: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fii-dark);
+}
+
+.slidev-layout .fii-kpi .kpi-desc {
+  margin-top: 6px;
+  font-size: 19px;
+  color: var(--fii-muted);
+}
+
+/* ---------- 10. Split Layout & Figure (Images / SVG) ---------- */
+.slidev-layout .fii-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  height: 100%;
+  align-items: stretch;
+}
+.slidev-layout .fii-split.ratio-60-40 { grid-template-columns: 1.45fr 1fr; }
+.slidev-layout .fii-split.ratio-40-60 { grid-template-columns: 1fr 1.45fr; }
+
+.slidev-layout .fii-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--fii-border);
+  overflow: hidden;
+}
+
+.slidev-layout .fii-figure img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.slidev-layout .fii-figure figcaption {
+  margin-top: 10px;
+  font-size: 18px;
+  color: var(--fii-muted);
+  text-align: center;
+}
+
+/* ---------- 11. Lightweight Structured Table ---------- */
+.slidev-layout .fii-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--fii-border-strong);
+}
+
+.slidev-layout .fii-table th {
+  padding: 13px 26px 13px 16px;
+  background: var(--fii-navy);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.slidev-layout .fii-table td {
+  padding: 13px 28px 13px 16px;
+  border-top: 1px solid #e3e9f3;
+  font-size: 26px;
+  line-height: 1.44;
+  color: var(--fii-text);
+  vertical-align: middle;
+}
+
+.slidev-layout .fii-table td:first-child {
+  font-weight: 800;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-table tr:nth-child(even) td {
+  background: #f8fafd;
+}
+
+.slidev-layout .fii-table.compact th {
+  padding: 10px 24px 10px 14px;
+  font-size: 24px;
+}
+
+.slidev-layout .fii-table.compact td {
+  padding: 8px 26px 8px 14px;
+  font-size: 22px;
+  line-height: 1.36;
+}
+
+.slidev-layout .fii-panel-box.compact {
+  gap: 8px;
+  padding: 14px 16px 15px;
+}
+
+.slidev-layout .fii-panel-box.compact .fii-cap-row {
+  grid-template-columns: 248px minmax(0, 1fr);
+  padding: 6px 28px 6px 34px;
+}
+
+.slidev-layout .fii-panel-box.compact .fii-cap-row h3 {
+  font-size: 21px;
+}
+
+.slidev-layout .fii-panel-box.compact .fii-cap-row p {
+  font-size: 18px;
+  line-height: 1.38;
+}
+
+/* ---------- 12. Dual Horizontal Agent Feature Lanes (FiiAgentLane) ---------- */
+.slidev-layout .fii-agent-lane {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 318px minmax(0, 1fr);
+  gap: 18px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .fii-lane-badge {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 26px 18px 22px;
+  border-radius: 14px;
+  background: var(--accent, var(--fii-blue));
+  color: #ffffff;
+}
+
+.slidev-layout .fii-lane-tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+.slidev-layout .fii-lane-badge h3 {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.slidev-layout .fii-lane-sum {
+  margin-top: 10px;
+  font-size: 17.5px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.slidev-layout .fii-lane-owners {
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 17.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.slidev-layout .fii-lane-cards {
+  display: grid;
+  gap: 15px;
+}
+
+.slidev-layout .fii-lane-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 28px 18px 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dde6f5;
+}
+
+.slidev-layout .fii-lc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slidev-layout .fii-lc-head em {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 8px;
+  background: var(--accent, var(--fii-blue));
+  font-style: normal;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+}
+
+.slidev-layout .fii-lc-head b {
+  font-size: 22.5px;
+  font-weight: 800;
+  color: var(--fii-dark);
+}
+
+.slidev-layout .fii-lc-what {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 19.5px;
+  line-height: 1.56;
+  color: #444444;
+}
+
+.slidev-layout .fii-lc-how {
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #eef3fd;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-agent-lane.c-teal .fii-lc-how {
+  background: #e6f5f6;
+}
+
+.slidev-layout .fii-agent-lane.c-purple .fii-lc-how {
+  background: #f1ecfd;
+}
+
+.slidev-layout .fii-agent-lane.c-navy .fii-lc-how {
+  background: #eaedf5;
+}
+
+.slidev-layout .fii-lc-how::before {
+  content: "→ ";
+}
+
+/* ---------- 13. Three-Pillar Single-Agent Showcase (FiiPillars) ---------- */
+.slidev-layout .fii-pillar-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 26px;
+  border-radius: 14px;
+  background: var(--fii-navy);
+  color: #ffffff;
+}
+
+.slidev-layout .fii-pillar-banner b {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.slidev-layout .fii-pb-chips {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slidev-layout .fii-pb-chips span {
+  padding: 5px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+.slidev-layout .fii-pillars {
+  flex: 1;
+  display: grid;
+  gap: 22px;
+}
+
+.slidev-layout .fii-pillar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--fii-border-strong);
+  background: #ffffff;
+}
+
+.slidev-layout .fii-pillar-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--accent, var(--fii-blue));
+  color: #ffffff;
+}
+
+.slidev-layout .fii-pillar-head em {
+  font-style: normal;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.slidev-layout .fii-pillar-head h3 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.slidev-layout .fii-pillar-head span {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.slidev-layout .fii-pillar-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px 18px;
+}
+
+.slidev-layout .fii-pillar-blk {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 13px 28px 13px 18px;
+  border-radius: 12px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .fii-pillar-blk b {
+  margin-bottom: 5px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--accent, var(--fii-blue));
+}
+
+.slidev-layout .fii-pillar-blk p {
+  font-size: 18.5px;
+  line-height: 1.46;
+  color: #444444;
+}
+
+.slidev-layout .fii-pillar-out {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--fii-border);
+  background: #ffffff;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-pillar-out::before {
+  content: "✓ ";
+  color: var(--accent, var(--fii-blue));
+}
+
+/* ---------- 14. Knowledge Base (4 Repos) + Knowledge Graph (4 Chains) ---------- */
+.slidev-layout .fii-kg-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+}
+
+.slidev-layout .fii-kg-zone.kb {
+  flex: 1;
+  background: #f2f5fc;
+}
+
+.slidev-layout .fii-kg-zone.kg {
+  flex: 1.05;
+  background: #eef6f7;
+}
+
+.slidev-layout .fii-kg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 4px;
+}
+
+.slidev-layout .fii-kg-zone.kb .fii-kg-head b {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--fii-blue);
+}
+
+.slidev-layout .fii-kg-zone.kg .fii-kg-head b {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--fii-teal);
+}
+
+.slidev-layout .fii-kg-head span {
+  font-size: 18px;
+  color: var(--fii-grey);
+}
+
+.slidev-layout .fii-kb-grid {
+  flex: 1;
+  display: grid;
+  gap: 14px;
+}
+
+.slidev-layout .fii-kb-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 24px 12px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d6e1f4;
+}
+
+.slidev-layout .fii-kb-card h4 {
+  margin-bottom: 7px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--fii-blue);
+}
+
+.slidev-layout .fii-kb-card p {
+  font-size: 17.5px;
+  line-height: 1.46;
+  color: #444444;
+}
+
+.slidev-layout .fii-kb-card span {
+  margin-top: auto;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #eef3fd;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--fii-navy);
+}
+
+.slidev-layout .fii-graph-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.slidev-layout .fii-graph-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 24px 12px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  border-left: 5px solid var(--fii-teal);
+}
+
+.slidev-layout .fii-gc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.slidev-layout .fii-gc-top b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--fii-teal);
+}
+
+.slidev-layout .fii-gc-top span {
+  font-size: 16.5px;
+  color: var(--fii-muted);
+  text-align: right;
+}
+
+.slidev-layout .fii-gc-chain {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #eef6f7;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--fii-navy);
+}
+
+/* ---------- Accent Color Overrides (must come after base component defaults) ---------- */
+.slidev-layout .c-blue { --accent: var(--fii-blue); }
+.slidev-layout .c-teal { --accent: var(--fii-teal); }
+.slidev-layout .c-purple { --accent: var(--fii-purple); }
+.slidev-layout .c-navy { --accent: var(--fii-navy); }
+.slidev-layout .c-amber { --accent: var(--fii-amber); }
+.slidev-layout .c-green { --accent: var(--fii-green); }
+.slidev-layout .c-red { --accent: var(--fii-red); }

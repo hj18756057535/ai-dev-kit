@@ -1,0 +1,6 @@
+interface:
+  display_name: "FII 企业汇报"
+  short_description: "用官方模板和可定制的代码版式制作可编辑 PPT，并逐页核对成品"
+  default_prompt: "请使用 $fii-ppt 按工业富联模板制作一份给管理层的汇报，保留可编辑内容和讲稿。"
+policy:
+  allow_implicit_invocation: true

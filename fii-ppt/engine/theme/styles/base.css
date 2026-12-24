@@ -1,0 +1,376 @@
+/* FII Corporate Slide Theme (1920x1080) */
+:root {
+  --fii-blue: #2a5bd3;
+  --fii-navy: #1d2c5e;
+  --fii-navy-deep: #1d2c6b;
+  --fii-head: #2f6bd7;
+  --fii-teal: #0b8a94;
+  --fii-purple: #6f4fc5;
+  --fii-amber: #d97706;
+  --fii-green: #15803d;
+  --fii-red: #d0021b;
+  --fii-text: #333333;
+  --fii-dark: #1d2433;
+  --fii-grey: #595959;
+  --fii-muted: #6b778a;
+  --fii-panel: #f3f6fb;
+  --fii-border: #d5deee;
+  --fii-border-strong: #c3d0ea;
+  --fii-accent-soft: #efeafb;
+  --fii-accent-text: #5a3fb0;
+  font-synthesis: none;
+}
+
+.slidev-layout {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #ffffff url("../assets/fii-bg.png") center / cover no-repeat !important;
+  font-family: "思源黑体 CN", "Source Han Sans CN", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--fii-text);
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.slidev-layout *,
+.slidev-layout *::before,
+.slidev-layout *::after {
+  box-sizing: border-box;
+}
+
+.slidev-layout.fii-lang-zh-TW {
+  font-family: "思源黑體 TW", "Source Han Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+.slidev-layout.fii-lang-en {
+  font-family: "Arial", "Helvetica Neue", "Inter", sans-serif;
+}
+
+/* Official Logo (content / toc: top-right; cover / section / end: top-left) */
+.slidev-layout::after {
+  content: "";
+  position: absolute;
+  top: 57px;
+  right: 80px;
+  width: 279px;
+  height: 46px;
+  background: url("../assets/fii-logo-zh-CN.png") right center / contain no-repeat;
+  pointer-events: none;
+}
+
+.slidev-layout.fii-lang-zh-TW::after {
+  background-image: url("../assets/fii-logo-zh-TW.png");
+}
+
+.slidev-layout.fii-lang-en::after {
+  top: 64px;
+  width: 228px;
+  height: 63px;
+  background-image: url("../assets/fii-logo-en.svg");
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3,
+.slidev-layout h4,
+.slidev-layout p {
+  margin: 0;
+}
+
+.slidev-layout ul,
+.slidev-layout ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Cover Layout (Template Layout 0) ---------- */
+.slidev-layout.cover {
+  background: #eef3fc url("../assets/fii-cover.png") center / cover no-repeat !important;
+}
+
+.slidev-layout.cover::after {
+  top: 68px;
+  left: 99px;
+  right: auto;
+  background-position: left center;
+}
+
+.slidev-layout .cv {
+  position: absolute;
+  left: 96px;
+  top: 296px;
+  max-width: 960px;
+}
+
+.slidev-layout .cv-brand {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--fii-navy-deep);
+  margin-bottom: 16px;
+}
+
+.slidev-layout .cv h1 {
+  font-size: 84px;
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--fii-navy-deep);
+}
+
+.slidev-layout .cv-sub {
+  margin-top: 34px;
+  font-size: 34px;
+  font-weight: 500;
+  color: var(--fii-navy-deep);
+}
+
+.slidev-layout .cv-tag {
+  margin-top: 24px;
+  font-size: 30px;
+  color: #4c5a78;
+}
+
+.slidev-layout .cv-date {
+  margin-top: 84px;
+  font-size: 32px;
+  color: var(--fii-navy-deep);
+}
+
+/* ---------- TOC Layout (Template Layout 1) ---------- */
+.slidev-layout.toc .toc-title {
+  position: absolute;
+  top: 112px;
+  left: 96px;
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--fii-navy-deep);
+}
+
+.slidev-layout.toc .toc-list {
+  position: absolute;
+  top: 300px;
+  left: 240px;
+  right: 180px;
+  padding-left: 44px;
+  border-left: 4px solid var(--fii-navy);
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.slidev-layout.toc .toc-item {
+  display: grid;
+  grid-template-columns: 76px 330px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 24px;
+}
+
+.slidev-layout.toc .toc-num {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--fii-blue);
+}
+
+.slidev-layout.toc .toc-label {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--fii-navy-deep);
+}
+
+.slidev-layout.toc .toc-desc {
+  font-size: 25px;
+  color: var(--fii-grey);
+}
+
+/* ---------- Section & End Layouts (Template Layout 3) ---------- */
+.slidev-layout.section,
+.slidev-layout.end {
+  background: #eef3fc url("../assets/fii-end.png") center / cover no-repeat !important;
+}
+
+.slidev-layout.section::after,
+.slidev-layout.end::after {
+  top: 68px;
+  left: 99px;
+  right: auto;
+  background-position: left center;
+}
+
+.slidev-layout .ed {
+  position: absolute;
+  left: 96px;
+  top: 366px;
+  max-width: 980px;
+}
+
+.slidev-layout .ed .sec-num {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: var(--fii-blue);
+  margin-bottom: 14px;
+}
+
+.slidev-layout .ed h1 {
+  font-size: 136px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 10px;
+  color: var(--fii-navy-deep);
+}
+
+.slidev-layout.section .ed h1 {
+  font-size: 86px;
+  letter-spacing: 2px;
+}
+
+.slidev-layout .ed i {
+  display: block;
+  width: 240px;
+  height: 6px;
+  margin: 34px 0 28px;
+  background: var(--fii-red);
+}
+
+.slidev-layout .ed p {
+  font-size: 40px;
+  letter-spacing: 6px;
+  color: #4c5a78;
+}
+
+.slidev-layout.section .ed p {
+  font-size: 32px;
+  letter-spacing: 1px;
+}
+
+/* ---------- Content Layout Header / Body / Takeaway / Footer (Template Layout 2) ---------- */
+.slidev-layout .hd {
+  position: absolute;
+  top: 72px;
+  left: 80px;
+  right: 410px;
+}
+
+.slidev-layout .hd h1 {
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--fii-navy);
+  white-space: nowrap;
+}
+
+.slidev-layout .hd.hd-md h1 {
+  font-size: 56px;
+}
+
+.slidev-layout .hd.hd-sm h1 {
+  font-size: 48px;
+}
+
+.slidev-layout .hd .sub {
+  position: relative;
+  margin-top: 18px;
+  padding-bottom: 14px;
+  font-size: 32px;
+  line-height: 1.35;
+  color: var(--fii-grey);
+}
+
+.slidev-layout .hd .sub::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 240px;
+  height: 4px;
+  background: var(--fii-red);
+}
+
+.slidev-layout .body {
+  position: absolute;
+  top: 246px;
+  left: 80px;
+  right: 80px;
+  height: 682px;
+}
+
+.slidev-layout .body.no-take {
+  height: 752px;
+}
+
+.slidev-layout .body.no-sub {
+  top: 188px;
+  height: 740px;
+}
+
+.slidev-layout .body.no-sub.no-take {
+  height: 810px;
+}
+
+.slidev-layout .body.panel {
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--fii-panel);
+}
+
+.slidev-layout .body.fill {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.slidev-layout .take {
+  position: absolute;
+  top: 948px;
+  left: 80px;
+  right: 80px;
+  padding-top: 20px;
+  border-top: 2px solid #e2e6ee;
+  font-size: 29px;
+  font-weight: 800;
+  color: var(--fii-dark);
+}
+
+/* Footer (preview only; PPTX uses native template footer + dynamic slide number) */
+.slidev-layout .foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58px;
+  pointer-events: none;
+}
+
+.slidev-layout .foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 960px;
+  height: 58px;
+  background: linear-gradient(90deg, #aac4f3, rgba(170, 196, 243, 0));
+}
+
+.slidev-layout .foot.plain::before {
+  display: none;
+}
+
+.slidev-layout .foot span {
+  position: absolute;
+  left: 64px;
+  bottom: 16px;
+  font-size: 17px;
+  color: #333333;
+}
+
+.slidev-layout .foot b {
+  position: absolute;
+  right: 84px;
+  bottom: 18px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #333333;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "slidev-theme-fii",
+  "version": "1.0.0",
+  "private": true,
+  "keywords": [
+    "slidev-theme",
+    "slidev"
+  ],
+  "engines": {
+    "slidev": ">=0.49.0"
+  },
+  "slidev": {
+    "defaults": {
+      "canvasWidth": 1920,
+      "aspectRatio": "16/9",
+      "colorSchema": "light",
+      "drawings": {
+        "enabled": false
+      },
+      "fonts": {
+        "sans": "Source Han Sans CN",
+        "local": "Source Han Sans CN",
+        "provider": "none"
+      }
+    }
+  }
+}

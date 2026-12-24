@@ -49,6 +49,10 @@ pwsh D:/ai-develop/ai-dev-kit/scripts/Initialize-Project.ps1 -ProjectPath D:/pro
 
 Kit 不维护版本号、版本锁或升级清单。所有技能统一使用 `aidev-` 前缀，便于识别和替换；项目专属技能使用自己的前缀。后续变动让 AI 重新阅读当前 Kit，按需吸收即可。
 
+## 企业汇报
+
+需要制作可编辑的公司汇报时，按需使用独立的 [FII PPT Skill](fii-ppt/README.md)。同一汇报按正式稿编号，默认只交付最新 PPTX。它不随 13 个研发 Skill 安装到业务项目。
+
 ## 维护 Kit
 
 ```powershell

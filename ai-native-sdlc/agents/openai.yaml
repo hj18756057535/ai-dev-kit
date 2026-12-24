@@ -1,4 +1,0 @@
-interface:
-  display_name: "AI-Native SDLC"
-  short_description: "按六阶段规范推进软件研发，检查交接关卡并持续追踪项目指标"
-  default_prompt: "使用 $ai-native-sdlc 检查当前项目所处的阶段、交接关卡和指标追踪状态。"

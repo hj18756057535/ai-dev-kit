@@ -1,0 +1,18 @@
+/* Declarative step animations (Slidev preview <-> PPTX OOXML 1:1 mapping) */
+.fii-step {
+  transition: opacity 0.36s ease, transform 0.36s ease, clip-path 0.42s ease;
+}
+
+.fii-step.slidev-vclick-hidden[data-anim="fade"] {
+  opacity: 0 !important;
+}
+
+.fii-step.slidev-vclick-hidden[data-anim="fly-up"] {
+  opacity: 0 !important;
+  transform: translateY(22px) !important;
+}
+
+.fii-step.slidev-vclick-hidden[data-anim="wipe"] {
+  opacity: 0.05 !important;
+  clip-path: inset(0 100% 0 0) !important;
+}
