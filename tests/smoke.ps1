@@ -58,6 +58,12 @@ try {
     $claude = New-TestProject 'claude'
     Register-TestAdapters $claude
     & $installer -ProjectPath $claude -Tool Claude
+    foreach ($project in @($both, $codex, $claude)) {
+        foreach ($folder in @('.agents', '.claude')) {
+            $pptPath = Join-Path $project "$folder/skills/fii-ppt"
+            Assert-True (-not (Test-Path -LiteralPath $pptPath)) "Unexpected FII PPT installation at $pptPath"
+        }
+    }
     Assert-True (Test-Path -LiteralPath (Join-Path $claude 'AGENTS.md')) 'Claude instructions reference a missing AGENTS.md.'
 
     $preview = New-TestProject 'preview'

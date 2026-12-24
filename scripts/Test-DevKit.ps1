@@ -9,7 +9,7 @@ $required = @('README.md', 'AGENTS.md', 'CLAUDE.md',
     'scripts/Initialize-Project.ps1', 'tests/smoke.ps1',
     '.agents/skills/aidev-manage-development/SKILL.md', '.agents/skills/aidev-keep-changes-simple/SKILL.md',
     '.agents/skills/aidev-manage-development/assets/PRODUCT.md', '.agents/skills/aidev-manage-development/assets/DESIGN.md',
-    '.agents/skills/aidev-manage-development/assets/PLAN.md')
+    '.agents/skills/aidev-manage-development/assets/PLAN.md', '.agents/skills/fii-ppt/SKILL.md')
 foreach ($relative in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $kitRoot $relative) -PathType Leaf)) {
         $problems.Add("Missing file: $relative")
@@ -18,8 +18,8 @@ foreach ($relative in $required) {
 $skillRoot = Join-Path $kitRoot '.agents/skills'
 $skills = @(Get-ChildItem -LiteralPath $skillRoot -Directory)
 foreach ($skill in $skills) {
-    if ($skill.Name -notmatch '^aidev-[a-z0-9]+(?:-[a-z0-9]+)*$') {
-        $problems.Add("Kit Skills must use the aidev- namespace: $($skill.Name)")
+    if ($skill.Name -cne 'fii-ppt' -and $skill.Name -notmatch '^aidev-[a-z0-9]+(?:-[a-z0-9]+)*$') {
+        $problems.Add("Development Skills must use the aidev- namespace: $($skill.Name)")
     }
     if (-not (Test-Path -LiteralPath (Join-Path $skill.FullName 'SKILL.md') -PathType Leaf)) {
         $problems.Add("Missing Skill entry point: $($skill.Name)")

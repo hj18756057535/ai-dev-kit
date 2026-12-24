@@ -7,7 +7,7 @@
 Windows 在工作区运行下列命令。macOS 和 Linux 将每行的 `& $ppt` 换为 `bash /实际路径/fii-ppt/scripts/ppt`。只在可信来源的稿件目录运行，Slidev 会执行本地 Vue 代码。
 
 ```powershell
-$ppt = (Resolve-Path ./fii-ppt/scripts/ppt.ps1).Path
+$ppt = (Resolve-Path ./.agents/skills/fii-ppt/scripts/ppt.ps1).Path
 $deck = & $ppt init report --title "项目进展" --pages 3 --lang zh-CN
 # 在输出目录编辑 slides.md。封面、目录、尾页均按需选用并计入总页数。
 & $ppt export $deck --draft --qa-pptx

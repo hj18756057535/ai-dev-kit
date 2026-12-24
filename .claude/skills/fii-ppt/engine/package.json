@@ -1,0 +1,13 @@
+{
+  "name": "fii-ppt-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev"
+  },
+  "devDependencies": {
+    "@slidev/cli": "53.0.0",
+    "@slidev/theme-default": "0.25.0",
+    "vue": "3.5.44"
+  }
+}

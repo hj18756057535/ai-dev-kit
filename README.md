@@ -51,7 +51,7 @@ Kit 不维护版本号、版本锁或升级清单。所有技能统一使用 `ai
 
 ## 企业汇报
 
-需要制作可编辑的公司汇报时，按需使用独立的 [FII PPT Skill](fii-ppt/README.md)。同一汇报按正式稿编号，默认只交付最新 PPTX。它不随 13 个研发 Skill 安装到业务项目。
+需要制作可编辑的公司汇报时，在本仓库使用 [FII PPT Skill](.agents/skills/fii-ppt/README.md)。同一汇报按正式稿编号，默认只交付最新 PPTX。它不随 13 个研发 Skill 安装到业务项目。
 
 ## 维护 Kit
 
