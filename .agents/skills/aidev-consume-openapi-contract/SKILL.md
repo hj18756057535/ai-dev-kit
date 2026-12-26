@@ -30,4 +30,4 @@ description: 查询、核对并接入已有 Swagger 2.0 或 OpenAPI 3.x，按需
 2. 删除操作/字段、收紧 required、类型/format/枚举变化、响应码/媒体类型变化、认证变化和语义变化都按潜在破坏性变更审查；通用结构 diff 不能替代语义 Review。
 3. 使用契约样例和脱敏真实样例验证序列化、反序列化、错误、空值、分页、认证和超时；条件允许时运行 mock/contract test 和目标环境联调。
 4. 原地更新既有契约消费说明；必要时在现有计划关联来源/操作/生成方式，验证与缺口可在回复记录，不补建任务文档。
-5. 前端调用方实现同时使用 `$aidev-develop-vue-frontend`；完成后按项目责任交接；专项审查使用 $aidev-review-changes。
+5. 前端调用方实现同时使用 `$aidev-develop-frontend`；完成后按项目责任交接；专项审查使用 $aidev-review-changes。

@@ -40,12 +40,12 @@ pwsh D:/ai-develop/ai-dev-kit/scripts/Initialize-Project.ps1 -ProjectPath D:/pro
 | 唯一流程入口 | `aidev-manage-development` |
 | 简化实现与自检 | `aidev-keep-changes-simple` |
 | 产品需求、交互设计 | `aidev-define-product-requirements`、`aidev-design-interaction` |
-| 全栈开发 | `aidev-develop-java-backend`、`aidev-develop-vue-frontend` |
+| 全栈开发 | `aidev-develop-backend`、`aidev-develop-frontend`（通用规则 + Java/Python/Vue 等按需参考） |
 | 接口、数据与性能 | `aidev-design-api-contract`、`aidev-consume-openapi-contract`、`aidev-evolve-database-schema`、`aidev-optimize-data-access` |
 | 按需前端能力 | `aidev-implement-ui-from-figma`、`aidev-manage-frontend-i18n` |
 | 审查与验证 | `aidev-review-changes` |
 
-`.agents/skills` 是规范源，`.claude/skills` 是同源适配。流程规则由 [开发协作主流程](.agents/skills/aidev-manage-development/SKILL.md) 维护。主流程选择工作路径，领域 Skill 处理对应细节，不要求逐个执行；单项审查或设计也可直接使用相应能力。
+`.agents/skills` 是规范源，`.claude/skills` 是同源适配。流程规则由 [开发协作主流程](.agents/skills/aidev-manage-development/SKILL.md) 维护。新项目在设计阶段按具体业务场景选择技术栈（不预设 Java 或单一框架），已有项目沿用现栈；主流程选择工作路径，领域 Skill 及按需语言参考处理对应细节，不要求逐个执行；单项审查或设计也可直接使用相应能力。
 
 Kit 不维护版本号、版本锁或升级清单。所有技能统一使用 `aidev-` 前缀，便于识别和替换；项目专属技能使用自己的前缀。后续变动让 AI 重新阅读当前 Kit，按需吸收即可。
 

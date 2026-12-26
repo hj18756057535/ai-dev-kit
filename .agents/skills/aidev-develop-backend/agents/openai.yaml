@@ -1,0 +1,4 @@
+interface:
+  display_name: "后端开发"
+  short_description: "按项目既有或选定的后端技术栈完成服务端实现、调试与定向代码验证"
+  default_prompt: "使用 $aidev-develop-backend 按当前需求和项目技术栈实现或修复后端功能，按需加载语言参考，复用已有能力并运行相关代码测试。"

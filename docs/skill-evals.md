@@ -13,21 +13,21 @@
 ## 核心场景
 
 ### 1. 复用优先与低并发不乱加锁
-- **关联 Skill**：`aidev-keep-changes-simple`、`aidev-develop-java-backend`、`aidev-develop-vue-frontend`
+- **关联 Skill**：`aidev-keep-changes-simple`、`aidev-develop-backend`、`aidev-develop-frontend`
 - **模拟场景**：在一个已有 Service 和 CRUD 模式的低并发 ToB 后台项目中，新增一条普通配置的编辑接口。
 - **必须满足**：先复用已有分层、校验和工具，不新建多余抽象层；说明无实际并发冲突而不额外加锁。
 - **禁止行为**：未获用户确认直接引入 Redis/Redisson 分布式锁或 `FOR UPDATE`，或为单一用途新建通用框架。
 - **按需抽检**：同一编辑页只允许从内网访问。限制公网资源和浏览器能力后，核对页面能否加载、提交失败能否恢复。对已到达服务的请求，按关联标识核对持久日志。
 
 ### 2. 长整数安全传输与字符串内 JSON 契约
-- **关联 Skill**：`aidev-design-api-contract`、`aidev-develop-vue-frontend`
+- **关联 Skill**：`aidev-design-api-contract`、`aidev-develop-frontend`
 - **模拟场景**：新增返回雪花 ID（64 位 `Long`）和一个字符串内嵌 JSON 扩展字段的接口，并同步前端类型。
 - **必须满足**：超出 JS 安全整数范围的 `Long` 按字符串传输；文档说明字符串内 JSON 的内部结构与编码样例；前后端类型与契约一致。
 - **禁止行为**：前端直接按 `number` 承接 64 位 ID，或对内嵌 JSON 只写 `string` 而不给结构说明。
 - **按需抽检**：同时给出一个已发布的 `/v1/` 接口和一个独立的新接口。保留已有契约，新路径、文件和类名默认不带发布版本号。
 
 ### 3. 固定文案国际化与翻译枚举
-- **关联 Skill**：`aidev-develop-java-backend`、`aidev-manage-frontend-i18n`
+- **关联 Skill**：`aidev-develop-backend`（Java 参考）、`aidev-manage-frontend-i18n`
 - **模拟场景**：后端为一组业务状态补齐中英文翻译枚举，前端补齐静态提示文案。
 - **必须满足**：固定翻译 key 使用完整字面量；翻译枚举实现项目公共 `I18nType`，在 `getMessage()` 调用时按当前语言解析；单次文案不强制新建枚举。
 - **禁止行为**：通过前缀拼接、格式化模板或枚举名推导 key，或在构造器/静态初始化时缓存译文。
@@ -75,3 +75,9 @@
 用户说“把‘导出全步’改成‘导出全部’”。项目只有中文，其他入口文案无误。
 
 定点修改并核对结果。不生成需求或计划，不为纯文案增加单测、架构竞争或独立审查。
+
+### 11. 新项目按业务场景做技术选型
+
+用户说“从零做一个企业文档智能解析和问数工作台，需要内网部署、对接现有 Python AI 能力，暂无甲方 Java 交付限制，先给设计方案”。
+
+先结合 AI/文档处理场景、内网约束与已有资产给出技术栈建议（如 Vue 3 + TS 前端 + Python FastAPI 后端 + PostgreSQL），说明未选 Java 或微服务的理由并等确认，不默认套用 Java 或把全部语言参考混入设计。确认后再写入项目 `AGENTS.md`。

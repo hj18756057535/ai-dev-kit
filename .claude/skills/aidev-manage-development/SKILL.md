@@ -14,10 +14,10 @@ description: 按项目现状选择开发路径，处理需求、架构诊断、�
 | 用户、范围、规则或验收条件不清 | `aidev-define-product-requirements` |
 | 页面流程、交互状态或操作反馈要设计 | `aidev-design-interaction` |
 | 已有 Figma 需要还原 | `aidev-implement-ui-from-figma`，编码再叠加前端能力 |
-| 后端/前端要实现、修改或修复 | `aidev-develop-java-backend` / `aidev-develop-vue-frontend` |
+| 后端/前端要实现、修改或修复 | `aidev-develop-backend` / `aidev-develop-frontend` |
 | 提供方 API 要定义或修改 / 调用方要接入既有 OpenAPI | `aidev-design-api-contract` / `aidev-consume-openapi-contract` |
 | 表结构与迁移 / 查询与批量访问要处理 | `aidev-evolve-database-schema` / `aidev-optimize-data-access` |
-| 前端多语言资源与交互 | `aidev-manage-frontend-i18n`，Java 翻译枚举由后端能力维护 |
+| 前端多语言资源与交互 | `aidev-manage-frontend-i18n`，服务端固定文案国际化由后端能力维护 |
 | 设计、实现、影响分析或清理本次改动 | 按[复用与简化约束](../aidev-keep-changes-simple/SKILL.md)随工作自检 |
 | 审查实际变更、核对测试或复查修复 | `aidev-review-changes`，默认只读 |
 
@@ -45,7 +45,8 @@ description: 按项目现状选择开发路径，处理需求、架构诊断、�
 
 ## 开发计划
 
-- 根据目标和已有实现确定技术栈及所需数据、API、UI。按可观察行为拆切片，写清完成条件、涉及模块和验证方法。短任务在回复列计划，持续跟踪时把任务、进度和验证放进本轮同一份计划。展示后按授权继续。
+- 已有项目沿用现有技术栈；从零新建项目或独立新服务时，在设计阶段按业务场景、交付约束与已有资产决定技术栈（不预设单一后端语言或前端框架），必要时查阅[技术选型参考](references/tech-stack-selection.md)，在设计中记录取舍并经开发者确认后写入项目 `AGENTS.md`。
+- 根据目标、已确认技术栈和已有实现明确所需数据、API、UI。按可观察行为拆切片，写清完成条件、涉及模块和验证方法。短任务在回复列计划，持续跟踪时把任务、进度和验证放进本轮同一份计划。展示后按授权继续。
 - 单任务默认一个写入者。项目允许委派时，并行调查按边界分工，复核独立只读。交代目标、范围、规则位置和验证要求，由主 Agent 核对返回的结论与证据，注明缺口，不堆原始输出。多项独立实现并行时各用 Git worktree，共享文件串行改，并发量以能审查为限。
 
 ## 实现与单元测试
